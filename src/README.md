@@ -156,7 +156,7 @@ Section dividers mark structure, not length: groups of members with different ro
 - An option over own cfg is read as `$this->options['prefix'] ?? $this->app->cfg->service_name->prefix`. `??` does not guard its right operand; do not append another `?? <default>`.
 - Cfg owned by a package, and a path that exists in one mode only, may be absent; read it with `?? <default>`: `(bool)($this->app->cfg->security->captcha_protection ?? true)`. Use `isset()` only to branch on whether a node exists.
 - A runtime-chosen key in the app's own map, such as a profile or storage name: read the map directly and only the lookup with `?? null`, followed by a specific exception when the key is missing.
-- A package ships baselines in its Registry (`CFG_COMMON`, `CFG_HTTP`, `CFG_CLI`) for every cfg path it reads, and reads those paths directly. A missing baseline is fixed in the Registry, not with a guard at the call site.
+- A package ships baselines in its Registry (`CFG_COMMON`, `CFG_HTTP`, `CFG_CLI`) for every cfg path of its own that it reads, and reads those paths directly. A missing baseline is fixed in the Registry, not with a guard at the call site.
 - Routes, commands, services and cfg are separate maps. Never put routes or commands in cfg.
 - In cfg files and Registry baselines, every key that holds a value gets a comment: what it controls, its unit when it has one, and the accepted values when the type does not make them obvious. An entry in another package's cfg structure, such as a job handler in `jobrunner.handlers`, gets one comment on what it provides. An override of another package's key does not repeat its meaning; a comment says why the app deviates when that is not evident.
 

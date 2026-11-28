@@ -103,7 +103,7 @@ citomni/demo-provider adds site notices: short messages above the page header, s
 | Cfg override | `demo_provider.notices.max_visible` in `config/citomni_cfg.php` |
 | Management page | Enabled in dev by `demo_provider.notices.management_enabled` in `config/citomni_http_cfg.dev.php`; shown in this app's layout by the route override of `/notices/manage.html` in `config/citomni_http_routes.php` and `templates/public/notices.html` |
 
-The package ships a baseline for every cfg key it reads, so the app sets only the keys that differ. Its routes merge with the app's, so the route override names only the new template and keeps the package's controller. The package's texts, commands and `/notices.json` are used as they are.
+The package ships a baseline for every cfg key of its own that it reads, so the app sets only the keys that differ. Its routes merge with the app's, so the route override names only the new template and keeps the package's controller. The package's texts, commands and `/notices.json` are used as they are.
 
 ## Requirements
 
