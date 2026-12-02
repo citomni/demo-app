@@ -17,7 +17,7 @@ A Controller in the admin section. `README.md` applies except where this file sa
 
 ## Rules
 
-- Mutations require CSRF protection to be enabled and refuse to run without it; then they verify the token. On rejection: a flash error and a 303 redirect back.
+- A form post starts with `$this->verifyPost($action, $returnPath)` of `AdminBaseController`: it refuses to run while CSRF protection is off, verifies the token with `$action` as log context, and sends a rejected post back to `$returnPath` with an error message and a 303 redirect. An action that answers JSON makes the same refusal itself and answers a rejected token with `jsonProblem()`.
 - Successful form posts: a flash message and an explicit 303 redirect (Post/Redirect/Get). JSON only for routes that are explicitly AJAX or API endpoints.
 - Every admin-facing text, flash messages included, comes from `txt` with the layer and an English default. New texts go into the app's language files; see [`language/`](../../../language/README.md). A package's keys and layers are read from its language files, never assumed.
 - Authorization rules belong in Policies; do not invent authentication, authorization or reauthentication rules in the Controller.
@@ -25,7 +25,7 @@ A Controller in the admin section. `README.md` applies except where this file sa
 ## Templates
 
 - Admin pages extend `admin/admin_layout.html@citomni/admin`, so every admin page shares the admin frame. They fill its blocks `meta_title`, `page_css`, `page_content` and `page_scripts`; `admin/basic-admin-page-template.html@citomni/admin` is the starting point.
-- Forms use the shared form partials of citomni/admin: `{% include "partials/form_styles.html@citomni/admin" %}` in `page_css` and `{% include "partials/form_script.html@citomni/admin" %}` in `page_scripts`, with the page content inside an element of the class `admin-form`. The header comments of the two partials document their classes and data attributes. A list page renders `admin/admin-list-clientside.html@citomni/admin` as the route's template; its comment lists the variables it reads.
+- Forms use the shared form partials of citomni/admin: `{% include "partials/form_styles.html@citomni/admin" %}` in `page_css` and `{% include "partials/form_script.html@citomni/admin" %}` in `page_scripts`, with the page content inside an element of the class `admin-form`. The header comments of the two partials document their classes and data attributes. A list page renders `admin/admin-list-clientside.html@citomni/admin` as the route's template; its comment lists the variables it reads. `\CitOmni\Admin\Util\ListCell` builds its badge cells, actions and header actions, with links relative to the public root.
 - `AdminBaseController` has no render helper. An action that renders an admin page pulls the flash messages once and passes them under the names that the layout displays:
 
 ```php
@@ -64,7 +64,7 @@ use CitOmni\Admin\Controller\AdminBaseController;
  * admin base class, and domain decisions to Operations.
  *
  * Rules:
- * - Refuse every mutation unless CSRF protection is enabled for its request method.
+ * - Start every form post with verifyPost().
  * - Change state only through Operations.
  */
 final class AdminArticleController extends AdminBaseController {
@@ -77,7 +77,7 @@ final class AdminArticleController extends AdminBaseController {
 	 * not post again.
 	 *
 	 * Behavior:
-	 * - Checks CSRF protection before anything else; see @throws.
+	 * - Checks CSRF before anything else, through verifyPost(); see @throws.
 	 * - 404 through httpError() when the id is below 1.
 	 * - Every other path ends in a 303 redirect to /admin/articles.html with one flash message:
 	 *     - Error when the CSRF token is rejected. Nothing is published.
@@ -90,19 +90,12 @@ final class AdminArticleController extends AdminBaseController {
 	 * @see \App\Operation\PublishArticle::execute()  The statuses behind the flash messages.
 	 */
 	public function publish(string $id): never {
-		if (!$this->app->csrf->isEnabled() || !$this->app->csrf->isProtectedMethod()) {
-			throw new \RuntimeException('Administrative mutation requires enabled CSRF protection.');
-		}
+		$this->verifyPost('admin_article_publish', '/admin/articles.html');
 
 		$articleId = (int)$id;
 
 		if ($articleId < 1) {
 			$this->app->errorHandler->httpError(404, ['reason' => 'article_not_found']);
-		}
-
-		if (!$this->app->csrf->verify()) {
-			$this->app->flash->error($this->app->txt->get('csrf_failed', 'admin_articles', 'app', 'The form expired. Try again.'));
-			$this->app->response->redirect('/admin/articles.html', 303);
 		}
 
 		$result = (new PublishArticle($this->app))->execute($articleId);
