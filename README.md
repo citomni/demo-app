@@ -112,7 +112,7 @@ The package ships a baseline for every cfg key of its own that it reads, so the 
 
 ## Run the demo
 
-Install the dependencies and the app scaffold, which adds the front controller, `bin/citomni` and the secrets files:
+Install the dependencies and the app scaffold, which adds the front controller, `bin/citomni`, the test runner and the secrets files:
 
 ```bash
 composer install
