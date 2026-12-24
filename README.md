@@ -169,7 +169,7 @@ The front page lists the published articles. Each is also served as JSON and pla
 
 ## Run the tests
 
-The suites follow the CitOmni testing guide; [`tests/README.md`](tests/README.md) has the rules. The database suite connects as `root` to `127.0.0.1:3306` over TCP with the password in `CITOMNI_TEST_PASSWORD`, and creates and drops its own database, so use a local development server. It also needs `vendor/` from `composer install`.
+The suites follow the CitOmni testing guide; [`tests/README.md`](tests/README.md) has the rules. They need `vendor/` from `composer install`. The database suites connect as `root` to `127.0.0.1:3306` over TCP with the password in `CITOMNI_TEST_PASSWORD`, and each creates and drops its own database, so use a local development server.
 
 ```bash
 composer test

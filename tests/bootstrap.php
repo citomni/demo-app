@@ -22,17 +22,17 @@ use App\Tests\Support\CheckFailed;
  * CLI guard and its error handler before it requires this file.
  *
  * Provides, in this order:
- * 1) An autoloader for App\ (src/), App\Tests\ (tests/) and CitOmni\Infrastructure\
- *    (vendor/citomni/infrastructure/src/). Composer's autoloader is never loaded,
- *    because it could load a real kernel class before its double is in place.
- * 2) The kernel doubles of tests/Support/Kernel/ under their citomni/kernel names.
+ * 1) An autoloader for App\ (src/), App\Tests\ (tests/), and CitOmni\Kernel\ and
+ *    CitOmni\Infrastructure\ (vendor/). Composer's autoloader is never loaded, because
+ *    it could load the kernel's App before the double is in place.
+ * 2) The double of App in tests/Support/Kernel/ under its citomni/kernel name.
  * 3) The case runner and its checks.
  *
  * Notes:
- * - Only code that uses the real Db service needs vendor/, so "composer install"
- *   must have run before a database suite.
- * - Code under test that needs a kernel feature the doubles lack fails loudly.
- *   Extend the double, never the code under test.
+ * - Code that uses a class of a package needs vendor/ from "composer install". A suite
+ *   fails without it.
+ * - App is the only kernel class with a double. Code under test that needs a member of
+ *   App that the double lacks fails loudly. Extend the double, never the code under test.
  */
 
 
@@ -43,6 +43,7 @@ use App\Tests\Support\CheckFailed;
 	static $roots = [
 		'App\\Tests\\'              => __DIR__ . '/',
 		'App\\'                     => __DIR__ . '/../src/',
+		'CitOmni\\Kernel\\'         => __DIR__ . '/../vendor/citomni/kernel/src/',
 		'CitOmni\\Infrastructure\\' => __DIR__ . '/../vendor/citomni/infrastructure/src/',
 	];
 
@@ -51,6 +52,10 @@ use App\Tests\Support\CheckFailed;
 			$file = $dir . \str_replace('\\', '/', \substr($class, \strlen($prefix))) . '.php';
 			if (\is_file($file)) {
 				require $file;
+			} elseif (!\is_dir($dir)) {
+				// src/ and tests/ are always there, so vendor/ lacks the package. That is a
+				// fault of the installation, and the suite fails.
+				throw new \RuntimeException($class . ' belongs to a package that is not in vendor/. Run "composer install" in the app root first.');
 			}
 			return;
 		}
@@ -58,13 +63,11 @@ use App\Tests\Support\CheckFailed;
 });
 
 
-// -- 2. Kernel doubles ---------------------------------------------------------
+// -- 2. App double -------------------------------------------------------------
+// Under the kernel's own class name, so the real base classes and any instanceof
+// check on App accept it.
 
 \class_alias(Support\Kernel\App::class, 'CitOmni\\Kernel\\App');
-\class_alias(Support\Kernel\Cfg::class, 'CitOmni\\Kernel\\Cfg');
-\class_alias(Support\Kernel\BaseService::class, 'CitOmni\\Kernel\\Service\\BaseService');
-\class_alias(Support\Kernel\BaseRepository::class, 'CitOmni\\Kernel\\Repository\\BaseRepository');
-\class_alias(Support\Kernel\BaseOperation::class, 'CitOmni\\Kernel\\Operation\\BaseOperation');
 
 
 // -- 3. Case runner ------------------------------------------------------------
@@ -114,12 +117,12 @@ function test(string $name, \Closure $case): void {
 
 
 /**
- * Report an optional check that did not run.
+ * Report a check that did not run.
  *
  * Counts it in the totals of done(), so a skipped check stays visible.
  *
  * @param  string  $name  Case name.
- * @param  string  $reason  Why it did not run, with what enables it.
+ * @param  string  $reason  Why it did not run, with what enables it when anything does.
  * @return void
  */
 function skip(string $name, string $reason): void {

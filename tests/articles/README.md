@@ -1,11 +1,11 @@
 # Articles suite
 
-Checks for the article example: `\App\Policy\PublishingPolicy`, `\App\Repository\ArticleRepository` and `\App\Operation\PublishArticle`. The real classes run on the kernel doubles in `tests/Support/Kernel/`, without Composer. The suite has two entry points, which `tests/run.php` runs as separate executions.
+Checks for the article example: `\App\Policy\PublishingPolicy`, `\App\Repository\ArticleRepository` and `\App\Operation\PublishArticle`. They run on the real classes of citomni/kernel, with a double only for `App`, and without Composer's autoloader. The suite has two entry points, which `tests/run.php` runs as separate executions.
 
 | Entry point | Needs |
 |---|---|
-| `run.php` | Nothing: isolated checks with an app double that has no services. |
-| `database.php` | A MySQL/MariaDB server, and `vendor/` from `composer install` for the real Db service of citomni/infrastructure. |
+| `run.php` | `vendor/` from `composer install`, for citomni/kernel. The checks are isolated, with an app double that has no services. |
+| `database.php` | `vendor/`, also for the real Db service of citomni/infrastructure, and a MySQL/MariaDB server. |
 
 ## Run
 

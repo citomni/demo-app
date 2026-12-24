@@ -38,7 +38,7 @@ use App\Util\ContactMessage;
  * Notes:
  * - Connects through App\Tests\Support\TestDatabase, which owns the server and
  *   the password.
- * - Needs vendor/ from "composer install" for the Db service.
+ * - Needs vendor/ from "composer install" for citomni/kernel and the Db service.
  * - SendContactMessage gets App\Tests\Support\BruteForceDouble instead of the
  *   bruteForce service, so the run needs no counter table.
  */

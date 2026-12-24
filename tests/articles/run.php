@@ -30,6 +30,9 @@ use App\Tests\Support\Kernel\App;
  *
  * Usage:
  *   php tests/articles/run.php
+ *
+ * Notes:
+ * - Needs vendor/ from "composer install" for the cfg and the base classes of citomni/kernel.
  */
 
 if (\PHP_SAPI !== 'cli') {

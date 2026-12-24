@@ -18,6 +18,7 @@ namespace App\Tests\Support;
 use App\Tests\Support\Kernel\App;
 use CitOmni\Infrastructure\Boot\Registry;
 use CitOmni\Infrastructure\Service\Db;
+use CitOmni\Kernel\Arr;
 
 /**
  * TestDatabase: Test support for suites that run against a real database server.
@@ -134,19 +135,15 @@ class TestDatabase {
 	 * Create an App double with the real Db service on the run's database.
 	 *
 	 * Behavior:
-	 * - Starts the db node from the citomni/infrastructure cfg baseline and puts the test
-	 *   server and the run's database on top, as an app's cfg overrides it.
+	 * - Merges three cfg layers as the kernel does, the last one winning: the db node of the
+	 *   citomni/infrastructure baseline, $cfg, and the test server with the run's database.
 	 *
 	 * @param  string  $database  Name returned by create().
-	 * @param  array<string,mixed>  $cfg  Further cfg nodes that the code under test reads.
+	 * @param  array<string,mixed>  $cfg  Cfg that the code under test reads.
 	 * @return App  App with the services db and secrets.
-	 * @throws \RuntimeException  When citomni/infrastructure is missing from vendor/, because "composer install" has not run.
+	 * @see \CitOmni\Kernel\Arr::mergeAssocLastWins()  How two layers merge.
 	 */
 	public static function app(string $database, array $cfg = []): App {
-		if (!\class_exists(Db::class)) {
-			throw new \RuntimeException('citomni/infrastructure was not found in vendor/. Run "composer install" in the app root first.');
-		}
-
 		// Reading Registry::CFG_COMMON evaluates every path in it, and a baseline may build
 		// paths from CITOMNI_APP_PATH, which an app's entry point defines. Nothing here
 		// writes below it.
@@ -154,13 +151,17 @@ class TestDatabase {
 			\define('CITOMNI_APP_PATH', \sys_get_temp_dir());
 		}
 
-		$app = new App(['db' => [
+		// The test server comes last, so no case can point the Db service at another database.
+		$cfg = Arr::mergeAssocLastWins(['db' => Registry::CFG_COMMON['db']], $cfg);
+		$cfg = Arr::mergeAssocLastWins($cfg, ['db' => [
 			'host'    => '127.0.0.1',
 			'user'    => 'root',
 			'name'    => $database,
 			'port'    => 3306,
 			'charset' => 'utf8mb4',
-		] + Registry::CFG_COMMON['db']] + $cfg);
+		]]);
+
+		$app = new App($cfg);
 
 		// A secrets service that answers only db.password, from memory, so the password never
 		// reaches a file.

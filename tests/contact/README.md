@@ -1,11 +1,11 @@
 # Contact suite
 
-Checks for the contact form: `\App\Util\ContactMessage`, `\App\Repository\ContactMessageRepository` and `\App\Operation\SendContactMessage`. The real classes run on the kernel doubles in `tests/Support/Kernel/`, without Composer. `SendContactMessage` gets `\App\Tests\Support\BruteForceDouble` instead of the bruteForce service, so no case needs its counter table or cfg. The suite has two entry points, which `tests/run.php` runs as separate executions.
+Checks for the contact form: `\App\Util\ContactMessage`, `\App\Repository\ContactMessageRepository` and `\App\Operation\SendContactMessage`. They run on the real classes of citomni/kernel, with a double only for `App`, and without Composer's autoloader. `SendContactMessage` gets `\App\Tests\Support\BruteForceDouble` instead of the bruteForce service, so no case needs its counter table or cfg. The suite has two entry points, which `tests/run.php` runs as separate executions.
 
 | Entry point | Needs |
 |---|---|
-| `run.php` | Nothing: isolated checks with an app double that has no db service. |
-| `database.php` | A MySQL/MariaDB server, and `vendor/` from `composer install` for the real Db service of citomni/infrastructure. |
+| `run.php` | `vendor/` from `composer install`, for citomni/kernel. The checks are isolated, with an app double that has no db service. |
+| `database.php` | `vendor/`, also for the real Db service of citomni/infrastructure, and a MySQL/MariaDB server. |
 
 `ContactController` itself is not covered: the suites test the layers below the adapters.
 

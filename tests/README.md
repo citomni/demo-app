@@ -10,7 +10,7 @@ Standalone PHP test suites, as defined by the CitOmni testing guide ([`contribut
 - `tests/<suite>/database.php`: checks against a real MySQL or MariaDB server. A suite folder may hold both entry points.
 - `tests/<suite>/README.md`: the commands, the expected totals and what the suite covers.
 - Helpers of one suite, such as a worker process, sit in its folder. The runner starts only `run.php` and `database.php`.
-- `tests/bootstrap.php`: the autoloader, the kernel doubles and the case runner that every suite requires. Not a suite.
+- `tests/bootstrap.php`: the autoloader, the double of the kernel's `App` and the case runner that every suite requires. Not a suite.
 - `tests/Support/`: classes the suites share, PSR-4 under `App\Tests\Support\`. Not a suite.
 
 ## Run
@@ -23,7 +23,7 @@ php tests/run.php citomni/demo-provider
 php tests/words/run.php
 ```
 
-The last line of every suite, and of the runner, holds the totals: `N passed, M failed`, with `, K skipped` when an optional check did not run. The exit code is 1 when a check fails.
+The last line of every suite, and of the runner, holds the totals: `N passed, M failed`, with `, K skipped` when something was skipped. The exit code is 1 when a check fails.
 
 ## Package suites
 
@@ -39,10 +39,13 @@ After its own suites, the runner runs `tests/run.php` of each installed package 
 
 - The script starts with the CLI guard and an error handler that throws `\ErrorException`. A database suite also calls `\mysqli_report(\MYSQLI_REPORT_ERROR | \MYSQLI_REPORT_STRICT)`. Then it requires `\dirname(__DIR__) . '/bootstrap.php'`.
 - One `test('<name>', function (): void { ... })` per case, with `check()` and `throws()` inside, and `done()` as the last statement. A case name says what must hold, so the `PASS` line reads as a fact.
-- Suites never load Composer's autoloader. They replace citomni/kernel's `App`, `Cfg` and base classes with the doubles in `tests/Support/Kernel/`, and Composer could load a real kernel class first. The bootstrap loads `App\` from `src/`, `App\Tests\` from `tests/` and `CitOmni\Infrastructure\` from `vendor/`.
-- Code under test runs unchanged. When it needs a kernel feature that a double lacks, extend the double.
+- Code under test runs unchanged, on the real classes of citomni/kernel: `Cfg`, `Arr`, `Mode` and the base classes. Never copy or replace one. A double drifts from the kernel, and a suite then passes for code that fails in the app.
+- Only `App` has a double, because it needs a config directory and the Registry of a mode package. The double, `tests/Support/Kernel/App.php`, holds the cfg and the services that a case gives it. When code under test needs more of `App`, extend the double.
+- Suites never load Composer's autoloader. The bootstrap loads `App\` from `src/`, `App\Tests\` from `tests/`, and `CitOmni\Kernel\` and `CitOmni\Infrastructure\` from `vendor/`. A package that is missing there fails the suite, so run `composer install` first.
 - Never boot the app: use none of its `config/` files, its provider list or its environment layers. Build the app double with exactly the cfg a case reads.
 - The one exception: an app file whose content is itself under test, such as the route table or a security policy, may be read. The suite uses only the part it tests and never prints it.
+- A helper that merges cfg uses the kernel's `Arr::mergeAssocLastWins()`, as `TestDatabase::app()` does. `array_replace_recursive()` merges lists by index, where the kernel replaces them.
+- `skip()` reports a check that did not run. The testing guide says [when a check is skipped](https://github.com/citomni/docs/blob/main/contribute/testing-guide.md#when-a-check-is-skipped); anything else that is missing fails the suite.
 - Declare no named class in a suite script: it breaks PSR-4 for `App\Tests\`, and Composer warns about it on every install. Use an anonymous class, or a class of its own in `tests/Support/`.
 
 ## What to test where
@@ -57,9 +60,9 @@ After its own suites, the runner runs `tests/run.php` of each installed package 
 
 - Connection: `root` on `127.0.0.1:3306` over TCP. The password comes only from `CITOMNI_TEST_PASSWORD`; unset means no password. Nothing of the connection comes from the app's configuration. Use a local development server; the suites create and drop databases.
 - Each run uses one database of its own. `\App\Tests\Support\TestDatabase::create()` creates `citomni_demo_app_<suite>_test_<random>`; the suite selects it, imports `sql/citomni_demo-app.sql`, the current schema, and calls `TestDatabase::drop()` in `finally`, which drops only a database that `create()` named.
-- `TestDatabase::app()` returns an app double with the real Db service on that database. Its db node is the `db` node of `\CitOmni\Infrastructure\Boot\Registry::CFG_COMMON` with the test server's settings on top, as an app's config overrides it. The password reaches it through an in-memory secrets double.
+- `TestDatabase::app()` returns an app double with the real Db service on that database. Its db node is the `db` node of `\CitOmni\Infrastructure\Boot\Registry::CFG_COMMON` with the case's cfg and then the test server's settings merged on top, as an app's config overrides it. The password reaches it through an in-memory secrets double.
 - Never put the password on a command line, in a file or in output. Worker processes inherit it through the environment.
-- A database suite needs `vendor/`, so run `composer install` first. When the server is down, the suite fails; nothing is skipped.
+- When the server is down, the suite fails; nothing is skipped.
 
 ## Rules
 

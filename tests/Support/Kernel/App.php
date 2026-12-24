@@ -15,13 +15,18 @@ declare(strict_types=1);
 
 namespace App\Tests\Support\Kernel;
 
+use CitOmni\Kernel\Cfg;
+
 /**
  * App: Test double for CitOmni\Kernel\App.
  *
  * Gives code under test the cfg and the services that a case sets up, and nothing else: No
  * config files, no providers and no service map. A case that registers no db service thereby
- * proves that the code under test never reaches the database. It must be loaded under the
- * name CitOmni\Kernel\App, and never next to the real kernel.
+ * proves that the code under test never reaches the database.
+ *
+ * The kernel's own App needs a config directory and the Registry of a mode package, and takes
+ * services only as definitions. The double takes its class name, so it must be in place
+ * before anything loads the real class.
  *
  * Rules:
  * - Behave as the kernel does in every member it has; a missing feature is added here, never
@@ -29,7 +34,7 @@ namespace App\Tests\Support\Kernel;
  */
 final class App {
 
-	/** Cfg double over the array that the constructor was given. */
+	/** Configuration that the constructor was given. */
 	public readonly Cfg $cfg;
 
 	/** @var array<string,object> Registered services by id. */

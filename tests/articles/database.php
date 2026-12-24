@@ -35,7 +35,7 @@ use App\Tests\Support\TestDatabase;
  * Notes:
  * - Connects through App\Tests\Support\TestDatabase, which owns the server and
  *   the password. Workers inherit the environment, the password included.
- * - Needs vendor/ from "composer install" for the Db service.
+ * - Needs vendor/ from "composer install" for citomni/kernel and the Db service.
  * - The multi-process check runs only with CITOMNI_TEST_PARALLEL=1. It starts
  *   tests/articles/worker.php several times at once. Their ready signals, start
  *   gate and output are files in a run directory below the system temp

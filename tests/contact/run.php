@@ -32,6 +32,9 @@ use App\Util\ContactMessage;
  *
  * Usage:
  *   php tests/contact/run.php
+ *
+ * Notes:
+ * - Needs vendor/ from "composer install" for the cfg and the base classes of citomni/kernel.
  */
 
 if (\PHP_SAPI !== 'cli') {
