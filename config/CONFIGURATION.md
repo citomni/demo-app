@@ -522,9 +522,9 @@ Duplication creates review noise, obscures ownership, and makes future vendor ch
 
 Development may auto-detect where the selected mode package allows it, but stage and prod should use explicit operational values. For HTTP, that normally means an explicit absolute base URL or `CITOMNI_PUBLIC_ROOT_URL` at bootstrap.
 
-### 6. Treat `/appinfo.html` as an inspection tool, not a config source of truth
+### 6. Treat `/_system/appinfo.html` as an inspection tool, not a config source of truth
 
-`/appinfo.html` is useful for inspecting merged runtime configuration and copying exact array structure for overrides. The true source of authority remains the bootstrap merge pipeline itself.
+`/_system/appinfo.html` is useful for inspecting merged runtime configuration and copying exact array structure for overrides. The true source of authority remains the bootstrap merge pipeline itself.
 
 ### 7. Place service overrides at the right scope
 
