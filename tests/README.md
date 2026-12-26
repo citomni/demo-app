@@ -4,7 +4,7 @@ Standalone PHP test suites, as defined by the CitOmni testing guide ([`contribut
 
 ## Layout
 
-- `tests/run.php` runs every suite: first all `tests/*/run.php`, then all `tests/*/database.php`, each group in alphabetical order, then the suites of the installed packages, as [Package suites](#package-suites) describes. It is the testing guide's reference runner, extended with the suites of the installed packages; a new suite needs no registration. citomni/kernel ships it as app scaffold, and citomni/installer writes it like the app's other package-managed files, so the app does not commit it. In prod, it is a stub that runs no suite.
+- `tests/run.php` runs every suite: first all `tests/*/run.php`, then all `tests/*/database.php`, each group in alphabetical order, then the suites of the installed packages, as [Package suites](#package-suites) describes. A new suite needs no registration. The file hands over to the [runner of citomni/testing](https://github.com/citomni/testing#runner), which the app installs with `composer require --dev citomni/testing`, and fails without it. citomni/kernel ships it as app scaffold, and citomni/installer writes it like the app's other package-managed files, so the app does not commit it. In prod, it is a stub that runs no suite.
 - `tests/vendors.php`: optional, the vendors whose packages the runner covers, as [Package suites](#package-suites) describes. Not a suite.
 - `tests/<suite>/run.php`: isolated checks, without a database.
 - `tests/<suite>/database.php`: checks against a real MySQL or MariaDB server. A suite folder may hold both entry points.
@@ -23,16 +23,16 @@ php tests/run.php citomni/demo-provider
 php tests/words/run.php
 ```
 
-The last line of every suite, and of the runner, holds the totals: `N passed, M failed`, with `, K skipped` when something was skipped. The exit code is 1 when a check fails.
+The last line of every suite, and of the runner, holds the totals: `N passed, M failed`, with `, K skipped` when something was skipped, and from the runner also when nothing was. The exit code is 1 when a check fails. The runner also fails when no check ran.
 
 ## Package suites
 
-After its own suites, the runner runs `tests/run.php` of each installed package of the listed vendors, in alphabetical order, each as one entry under a `== <vendor>/<package>` heading. The listed vendor is `citomni`, unless `tests/vendors.php` returns its own list. An app that installs packages of another vendor whose suites follow the testing guide, such as its own, returns every vendor from that file, `citomni` included, as in `return ['acme', 'citomni'];`. The runner belongs to citomni/kernel, so the app keeps its list in that file and not in the runner.
+After its own suites, the runner runs those of each installed package of the listed vendors, in alphabetical order, each suite under a `== <vendor>/<package> <suite>/<script>` heading. The listed vendor is `citomni`, unless `tests/vendors.php` returns its own list. An app that installs packages of another vendor whose suites follow the testing guide, such as its own, returns every vendor from that file, `citomni` included, as in `return ['acme', 'citomni'];`. citomni/installer writes `tests/run.php`, so the app keeps its list in a file of its own.
 
 - Every suite gets `CITOMNI_TEST_VENDOR` with the app's `vendor/`, so a package's suites load the other packages from the app, at the versions the app installs. PHP resolves the app's link to a package from a path repository, so the package's suites learn the app's `vendor/` only from the variable.
 - A package's suite that loads a package the app does not install skips itself, as [citomni/demo-provider](https://github.com/citomni/demo-provider/blob/main/tests/README.md#other-packages) describes. A skip is no failure; a failed check is.
-- A package installed without `tests/run.php`, such as from a dist archive where `tests/` is `export-ignore`, is listed under `== packages without suites`. A package from a path repository keeps its `tests/`.
-- Arguments choose what runs: `app` for the app's own suites, `<vendor>/<package>` for a package. A named package that is not installed, or has no `tests/run.php`, fails the run.
+- A package installed without suites, such as from a dist archive where `tests/` is `export-ignore`, is listed under `== packages without suites`. A package from a path repository keeps its `tests/`.
+- Arguments choose what runs: `app` for the app's own suites, `<vendor>/<package>` for a package. A named package that is not installed, or has no suites, fails the run.
 - `tests/vendors.php` is read only when the runner gets no arguments, so a named package runs whatever its vendor. A file that returns anything but a list of non-empty strings fails the run.
 
 ## Writing a suite
