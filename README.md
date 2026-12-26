@@ -37,6 +37,8 @@ Code that several apps install with Composer is a provider package, with its own
 | Test suite | [`tests/`](tests/README.md) |
 | Config files | [`config/CONFIGURATION.md`](config/CONFIGURATION.md) |
 
+The guide for config files is written in [citomni/kernel](https://github.com/citomni/kernel/blob/main/install/scaffold/config/CONFIGURATION.md.stub), which gives every app the same file through `citomni/installer`. Change the text there: `composer citomni:sync` brings it here once the kernel is updated. Other apps leave the file out of Git, but this one commits it, because it is a guide here.
+
 ### Looking up a guide
 
 1. Take the path of the file you will write, relative to its repository root.

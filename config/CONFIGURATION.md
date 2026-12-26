@@ -1,5 +1,7 @@
 # Configuration Directory
 
+`citomni/installer` writes this file from `citomni/kernel`, so an application never changes it; see [Ownership](#ownership).
+
 ## Purpose
 
 The `/config` directory is the canonical application-owned control surface for CitOmni bootstrap behavior. It is intentionally small, explicit, and deterministic. Its role is not to mirror framework baselines, but to supply the application's own providers, service overrides, shared configuration, mode-specific overlays, and environment-specific overlays.
@@ -72,7 +74,7 @@ The practical bootstrap minimum for a new neutral app is:
 	providers.php
 ```
 
-A physical app-skeleton config directory may also contain support files such as `.htaccess` and `CONFIGURATION.md`. They protect and document the directory, but they do not participate in the bootstrap merge pipeline.
+The directory also holds two support files: `CONFIGURATION.md`, and `.htaccess` in an application with `citomni/http`. They document and protect the directory, but they do not participate in the bootstrap merge pipeline.
 
 ## File Taxonomy
 
@@ -80,7 +82,7 @@ A physical app-skeleton config directory may also contain support files such as 
 
 This is a web-server guard file for deployments where the config directory might otherwise be reachable through the public document root. It is not read by CitOmni bootstrap.
 
-**Status:** Standard support file in official skeletons where relevant.
+**Status:** Managed by `citomni/http`; see [Ownership](#ownership).
 
 **Role:**
 - Reduce the risk of direct web access to config files.
@@ -91,7 +93,7 @@ This is a web-server guard file for deployments where the config directory might
 
 This document explains the config directory contract. It is documentation only and is not read during bootstrap.
 
-**Status:** Standard documentation file in official skeletons.
+**Status:** Managed by `citomni/kernel`; see [Ownership](#ownership).
 
 **Role:**
 - Document which files exist and why.
@@ -396,11 +398,13 @@ Rules:
 
 ## Ownership
 
-The official skeleton and mode packages provide scaffold files through `citomni/installer`, but once a file has been installed into an application, the application owns it.
+The files described above are scaffold: Packages provide them, and `citomni/installer` writes them into the application. The config files, service maps and dispatch maps are create-only: Once such a file has been installed into an application, the application owns it.
 
 That means the installer may create missing files, but it must not silently repair or overwrite real app configuration without explicit force behavior. User-owned config is not a punching bag.
 
-Owning a create-only file includes deleting it. The installer cannot tell a deleted file from one that a package has just added, so `install` and `sync` create it again unless `config/citomni_installer.php` lists it under `omit`. This app omits `src/Http/Controller/AppController.php`, because it keeps only its example Controllers. The citomni/installer README has the rules.
+Owning a create-only file includes deleting it. The installer cannot tell a deleted file from one that a package has just added, so `install` and `sync` create it again unless `config/citomni_installer.php` lists it under `omit`. An app that does not use the starter Controller of `citomni/http`, for example, lists `src/Http/Controller/AppController.php`. The citomni/installer README has the rules.
+
+`CONFIGURATION.md` and `.htaccess` are managed: The package that provides such a file keeps owning it. `sync` updates the file to the installed package, and the installer's block in `.gitignore` keeps it out of Git. Without explicit force, `sync` leaves a copy that the application has edited alone and writes the current version next to it as `.new`. A correction to this file therefore belongs in `install/scaffold/config/CONFIGURATION.md.stub` of `citomni/kernel`.
 
 Typical scaffold ownership:
 
@@ -413,11 +417,13 @@ citomni_cfg.stage.php
 citomni_cfg.prod.php
 services.php
 providers.php
+CONFIGURATION.md
 ```
 
 ### `citomni/http`
 
 ```text
+.htaccess
 citomni_http_cfg.php
 citomni_http_cfg.dev.php
 citomni_http_cfg.stage.php
@@ -534,7 +540,7 @@ Use `services.php` for cross-mode services. Use `services_http.php` or `services
 
 The `db` and `mail` nodes of `citomni/infrastructure` serve HTTP and CLI alike: a command or a job uses the same database and the same sender as a request. Put what every environment shares, such as the mail sender, in `citomni_cfg.php`, and the connection of each environment in `citomni_cfg.<env>.php`. A node that only an HTTP file sets leaves CLI on the baseline: the Db service connects to its default database, and the mailer throws `MailerConfigException` for want of a sender.
 
-Passwords never go in cfg. The services read them as secrets from `var/secrets/app.secret.<env>.php`: `db.password` and `mail.smtp.password` unless `db.password_secret` or `mail.smtp.password_secret` names another key. This app's `citomni_cfg.php` and `citomni_cfg.<env>.php` show both nodes as commented examples.
+Passwords never go in cfg. The services read them as secrets from `var/secrets/app.secret.<env>.php`: `db.password` and `mail.smtp.password` unless `db.password_secret` or `mail.smtp.password_secret` names another key. The same cfg files in `citomni/demo-app` show both nodes as commented examples.
 
 ## Recommended Defaults by App Type
 
