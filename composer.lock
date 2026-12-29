@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ec7071f97424c10e13615a7be56eaabf",
+    "content-hash": "e6d0c07b7c5bc560bb74dd13f947b60c",
     "packages": [
         {
             "name": "citomni/cli",
@@ -190,22 +190,25 @@
         },
         {
             "name": "citomni/http",
-            "version": "v1.0.5.9",
+            "version": "v1.0.6.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/citomni/http.git",
-                "reference": "6e03588f07f4a0d635b9aca09683c5a08f8afb5d"
+                "reference": "65dd5875edd65f81d64c7f9e1587ecb283aab3fb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/citomni/http/zipball/6e03588f07f4a0d635b9aca09683c5a08f8afb5d",
-                "reference": "6e03588f07f4a0d635b9aca09683c5a08f8afb5d",
+                "url": "https://api.github.com/repos/citomni/http/zipball/65dd5875edd65f81d64c7f9e1587ecb283aab3fb",
+                "reference": "65dd5875edd65f81d64c7f9e1587ecb283aab3fb",
                 "shasum": ""
             },
             "require": {
                 "citomni/kernel": "^1.0.2.8",
                 "ext-intl": "*",
                 "php": "^8.5"
+            },
+            "require-dev": {
+                "citomni/testing": "^1.0@dev"
             },
             "suggest": {
                 "citomni/image": "Codes and images for the captcha service (security.captcha_protection)",
@@ -268,7 +271,7 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-11-08T17:02:16+00:00"
+            "time": "2026-12-29T17:10:40+00:00"
         },
         {
             "name": "citomni/image",
@@ -712,10 +715,104 @@
             "time": "2026-12-07T09:11:57+00:00"
         }
     ],
-    "packages-dev": [],
+    "packages-dev": [
+        {
+            "name": "citomni/testing",
+            "version": "dev-main",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/citomni/testing.git",
+                "reference": "efb6c2bac681fa3208cba18de9812b760d3c6b80"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/citomni/testing/zipball/efb6c2bac681fa3208cba18de9812b760d3c6b80",
+                "reference": "efb6c2bac681fa3208cba18de9812b760d3c6b80",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.5"
+            },
+            "require-dev": {
+                "citomni/http": "^1.0",
+                "citomni/infrastructure": "^1.0"
+            },
+            "suggest": {
+                "citomni/http": "TestApp makes an app that answers requests with it.",
+                "ext-mysqli": "TestDatabase connects to the test server with it."
+            },
+            "default-branch": true,
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "CitOmni\\Testing\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Lars Grove Mortensen",
+                    "email": "lars@grove-mortensen.dk",
+                    "homepage": "https://www.citomni.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Shared development-only testing toolkit for CitOmni. Pragmatic, reusable tools for reliable and reproducible tests without production overhead.",
+            "homepage": "https://github.com/citomni/testing",
+            "keywords": [
+                "browser-testing",
+                "chromium",
+                "citomni",
+                "citomni-framework",
+                "developer-tools",
+                "headless-chrome",
+                "integration-testing",
+                "low-overhead",
+                "php",
+                "regression-testing",
+                "test-automation",
+                "test-infrastructure",
+                "test-runner",
+                "testing",
+                "testing-tools"
+            ],
+            "support": {
+                "email": "support@citomni.com",
+                "issues": "https://github.com/citomni/testing/issues",
+                "source": "https://github.com/citomni/testing",
+                "docs": "https://github.com/citomni/testing/blob/main/README.md",
+                "security": "https://github.com/citomni/.github/blob/main/SECURITY.md"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/LarsGMortensen",
+                    "type": "github"
+                },
+                {
+                    "url": "https://ko-fi.com/",
+                    "type": "ko_fi"
+                },
+                {
+                    "url": "https://opencollective.com/",
+                    "type": "open_collective"
+                }
+            ],
+            "time": "2026-12-27T02:12:01+00:00"
+        }
+    ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "citomni/testing": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

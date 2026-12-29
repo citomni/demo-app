@@ -58,6 +58,7 @@ namespace App\Http\Controller;
 
 use App\Operation\PublishArticle;
 use CitOmni\Admin\Controller\AdminBaseController;
+use CitOmni\Http\Util\PositiveInt;
 
 
 /**
@@ -81,7 +82,7 @@ class AdminArticleController extends AdminBaseController {
 	 *
 	 * Behavior:
 	 * - Checks CSRF before anything else, through verifyPost(); see @throws.
-	 * - 404 through httpError() when the id is below 1.
+	 * - 404 through httpError() when the id is no positive int.
 	 * - Every other path ends in a 303 redirect to /admin/articles.html with one flash message:
 	 *     - Error when the CSRF token is rejected. Nothing is published.
 	 *     - Success when the article was published.
@@ -91,13 +92,14 @@ class AdminArticleController extends AdminBaseController {
 	 * @return never
 	 * @throws \RuntimeException  When CSRF protection is disabled for this request method.
 	 * @see \App\Operation\PublishArticle::execute()  The statuses behind the flash messages.
+	 * @see \CitOmni\Http\Util\PositiveInt::parse()  What counts as a positive int.
 	 */
 	public function publish(string $id): never {
 		$this->verifyPost('admin_article_publish', '/admin/articles.html');
 
-		$articleId = (int)$id;
+		$articleId = PositiveInt::parse($id);
 
-		if ($articleId < 1) {
+		if ($articleId === null) {
 			$this->app->errorHandler->httpError(404, ['reason' => 'article_not_found']);
 		}
 

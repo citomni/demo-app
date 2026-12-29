@@ -73,7 +73,7 @@ Articles are created as drafts from the CLI and published from the CLI or from a
 | Values and helpers | `src/Enum/ArticleStatus.php`, `src/Util/Words.php` |
 | Presentation | `templates/public/`, `language/da/articles.php`, `language/en/articles.php` |
 | Config | `articles` in `config/citomni_cfg.php`; `db` from the baseline of citomni/infrastructure, which `config/providers.php` loads, or from `config/citomni_cfg.{ENV}.php` |
-| Tests | `tests/words/`, `tests/articles/` |
+| Tests | `tests/article-controller/`, `tests/articles/`, `tests/words/` |
 
 Publishing shows the layers working together. `PublishArticle` loads the article through `ArticleRepository`, asks `PublishingPolicy` for refusal reasons and publishes with one guarded `UPDATE`. Both adapters call it and turn its result into their own output: a flash message and a redirect, or a line of text, JSON and an exit code.
 
@@ -170,7 +170,7 @@ The front page lists the published articles. Each is also served as JSON and pla
 
 ## Run the tests
 
-The suites follow the CitOmni testing guide; [`tests/README.md`](tests/README.md) has the rules. They need `vendor/` from `composer install`. The database suites connect as `root` to `127.0.0.1:3306` over TCP with the password in `CITOMNI_TEST_PASSWORD`, and each creates and drops its own database, so use a local development server.
+The suites follow the CitOmni testing guide; [`tests/README.md`](tests/README.md) has the rules. They need `vendor/` from `composer install`. The database suites connect to `127.0.0.1:3306` over TCP with the password in `CITOMNI_TEST_PASSWORD`: `article-controller` as `citomni_test`, a user that the [README of citomni/testing](https://github.com/citomni/testing#the-user-of-the-test-databases) says how to create, and the others as `root`. Each creates and drops its own database, so use a local development server.
 
 ```bash
 composer test

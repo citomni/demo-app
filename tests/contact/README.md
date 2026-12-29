@@ -7,7 +7,7 @@ Checks for the contact form: `\App\Util\ContactMessage`, `\App\Repository\Contac
 | `run.php` | `vendor/` from `composer install`, for citomni/kernel. The checks are isolated, with an app double that has no db service. |
 | `database.php` | `vendor/`, also for the real Db service of citomni/infrastructure, and a MySQL/MariaDB server. |
 
-`ContactController` itself is not covered: the suites test the layers below the adapters.
+`ContactController` itself is not covered: the suite tests the layers below the adapter.
 
 ## Run
 

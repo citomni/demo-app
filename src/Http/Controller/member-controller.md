@@ -40,6 +40,7 @@ namespace App\Http\Controller;
 
 use App\Repository\NoteRepository;
 use CitOmni\Authenticate\Controller\MemberBaseController;
+use CitOmni\Http\Util\PositiveInt;
 
 
 /**
@@ -77,7 +78,7 @@ class MemberNoteController extends MemberBaseController {
 	 * - Every path ends in a 303 redirect to /member/notes.html with one flash message:
 	 *     - Error when the CSRF token is rejected. Nothing is deleted.
 	 *     - Success when the note was deleted.
-	 *     - Warning when the id is below 1 or the member has no note with it.
+	 *     - Warning when no note of the member has the id.
 	 *
 	 * @param  string  $id  Note id as captured by the route.
 	 * @return void
@@ -88,8 +89,9 @@ class MemberNoteController extends MemberBaseController {
 			$this->app->response->redirect('/member/notes.html', 303);
 		}
 
-		$deleted = (int)$id > 0
-			&& (new NoteRepository($this->app))->deleteForOwner((int)$id, $this->identityId());
+		$noteId = PositiveInt::parse($id);
+		$deleted = $noteId !== null
+			&& (new NoteRepository($this->app))->deleteForOwner($noteId, $this->identityId());
 
 		if ($deleted) {
 			$this->app->flash->success($this->app->txt->get('flash_deleted', 'member_notes', 'app', 'Note deleted.'));

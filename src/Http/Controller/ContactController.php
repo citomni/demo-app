@@ -104,8 +104,7 @@ class ContactController extends BaseController {
 		$fields = [];
 
 		foreach (['name', 'email', 'message'] as $field) {
-			$value = $this->app->request->post($field);
-			$fields[$field] = \is_string($value) ? $value : '';
+			$fields[$field] = $this->app->request->postString($field) ?? '';
 		}
 
 		$ip = $this->app->request->ip();

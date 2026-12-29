@@ -19,6 +19,7 @@ use App\Operation\PublishArticle;
 use App\Policy\PublishingPolicy;
 use App\Repository\ArticleRepository;
 use App\Util\Words;
+use CitOmni\Http\Util\PositiveInt;
 use CitOmni\Kernel\Controller\BaseController;
 
 
@@ -104,8 +105,8 @@ class ArticleController extends BaseController {
 	 * @see \App\Util\Words::readingMinutes()  How reading_minutes is computed.
 	 */
 	public function show(string $id): void {
-		$articleId = (int)$id;
-		$article = $articleId > 0 ? (new ArticleRepository($this->app))->findPublishedById($articleId) : null;
+		$articleId = PositiveInt::parse($id);
+		$article = $articleId === null ? null : (new ArticleRepository($this->app))->findPublishedById($articleId);
 
 		if ($article === null) {
 			$this->app->errorHandler->httpError(404, ['reason' => 'article_not_found']);
@@ -129,8 +130,8 @@ class ArticleController extends BaseController {
 	 * @return never
 	 */
 	public function showJson(string $id): never {
-		$articleId = (int)$id;
-		$article = $articleId > 0 ? (new ArticleRepository($this->app))->findPublishedById($articleId) : null;
+		$articleId = PositiveInt::parse($id);
+		$article = $articleId === null ? null : (new ArticleRepository($this->app))->findPublishedById($articleId);
 
 		if ($article === null) {
 			// Not httpError(): It negotiates HTML or JSON, and this URL promises JSON.
@@ -161,8 +162,8 @@ class ArticleController extends BaseController {
 	 * @return never
 	 */
 	public function showText(string $id): never {
-		$articleId = (int)$id;
-		$article = $articleId > 0 ? (new ArticleRepository($this->app))->findPublishedById($articleId) : null;
+		$articleId = PositiveInt::parse($id);
+		$article = $articleId === null ? null : (new ArticleRepository($this->app))->findPublishedById($articleId);
 
 		if ($article === null) {
 			$this->app->response->text($this->app->txt->get('article_not_found', 'articles', 'app', 'The article does not exist.'), 404);
@@ -213,7 +214,7 @@ class ArticleController extends BaseController {
 	 * post again.
 	 *
 	 * Behavior:
-	 * - 404 through httpError() when the id is below 1.
+	 * - 404 through httpError() when the id is no positive int.
 	 * - Every other path ends in a 303 redirect to /drafts.html with exactly one flash message:
 	 *     - Error when the CSRF token is rejected. Nothing is published.
 	 *     - Success when the draft was published.
@@ -226,11 +227,12 @@ class ArticleController extends BaseController {
 	 * @param  string  $id  Article id as captured by the route.
 	 * @return never
 	 * @see \App\Operation\PublishArticle::execute()  The statuses behind the flash messages.
+	 * @see \CitOmni\Http\Util\PositiveInt::parse()  What counts as a positive int.
 	 */
 	public function publish(string $id): never {
-		$articleId = (int)$id;
+		$articleId = PositiveInt::parse($id);
 
-		if ($articleId < 1) {
+		if ($articleId === null) {
 			$this->app->errorHandler->httpError(404, ['reason' => 'article_not_found']);
 		}
 
