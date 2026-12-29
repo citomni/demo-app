@@ -4,8 +4,9 @@ A Controller in the authenticated member section. `README.md` applies except whe
 
 ## Contract
 
-- `final class XController extends \CitOmni\Authenticate\Controller\MemberBaseController` (citomni/authenticate), not `BaseController`. Concrete member Controllers are final, as in the base class's usage example.
+- `class XController extends \CitOmni\Authenticate\Controller\MemberBaseController` (citomni/authenticate), not `BaseController`.
 - Extend it only when every action of the Controller requires a signed-in member. A Controller that mixes public and member-only actions keeps explicit guards per action instead.
+- A Controller that changes a member page of a package extends the package's Controller instead. See Routes in `README.md` for the route entry.
 - Declare no `init()`: `MemberBaseController::init()` is final. It resolves the identity through `auth`, remembers the intended URL for an unauthenticated GET, redirects to the login path, assigns `$this->identity` and sends the member response headers. Its source is authoritative for the current behavior.
 
 ## Rules
@@ -50,7 +51,7 @@ use CitOmni\Authenticate\Controller\MemberBaseController;
  * Rules:
  * - Read and change only notes owned by $this->identityId().
  */
-final class MemberNoteController extends MemberBaseController {
+class MemberNoteController extends MemberBaseController {
 
 	/**
 	 * Render the member's notes.
