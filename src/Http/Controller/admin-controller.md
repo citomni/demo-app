@@ -5,7 +5,7 @@ A Controller in the admin section. `README.md` applies except where this file sa
 ## Contract
 
 - `class XController extends \CitOmni\Admin\Controller\AdminBaseController` (citomni/admin), not `BaseController`. `init()` and `hasAdminAccess()` are overridable for the Controller's own setup and access rule.
-- A Controller that changes an admin page of a package extends the package's Controller instead, and so inherits its setup and its access rule. See Routes in `README.md` for the route entry.
+- To adapt an admin page of a package, prefer extending the package's Controller: The subclass inherits the setup and the access rule of the page. A Controller that extends `AdminBaseController` instead starts with the default rule, which can let in more. See Routes in `README.md` for the route entry.
 - `AdminBaseController::init()` is the admin guard: it requires `$this->app->auth->checkStrict()`, then `hasAdminAccess()`, redirects to the login path when either fails, and finally sends the admin response headers. Never bypass, duplicate or weaken it. Its source is authoritative for the current behavior.
 
 ## init() and hasAdminAccess()
