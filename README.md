@@ -33,11 +33,9 @@ A new app starts from [citomni/app-skeleton](https://github.com/citomni/app-skel
 | Language file | [`language/`](language/README.md) |
 | Database schema | [`sql/`](sql/README.md) |
 | Test suite | [`tests/`](tests/README.md) |
-| Config files | [`config/CONFIGURATION.md`](config/CONFIGURATION.md) |
+| Config files | [`config/`](config/README.md) |
 | `composer.json` | [`composer.json.guide.md`](composer.json.guide.md) |
 | `README.md` in the root | [`README.md.guide.md`](README.md.guide.md) |
-
-The guide for config files is written in [citomni/kernel](https://github.com/citomni/kernel/blob/main/install/scaffold/config/CONFIGURATION.md.stub), which gives every app the same file through `citomni/installer`. Change the text there: `composer citomni:sync` brings it here once the kernel is updated. Other apps leave the file out of Git, but this one commits it, because it is a guide here.
 
 ### Looking up a guide
 
@@ -58,7 +56,7 @@ The guide for config files is written in [citomni/kernel](https://github.com/cit
 Give the assistant read access to this repository and add this to its instructions:
 
 ```text
-Before writing or changing a CitOmni file, read the README.md guides for its path in citomni/demo-app, from the top folder down to the file's folder, in one batch (for src/Service/Mailer.php: src/README.md and src/Service/README.md). Config files: config/CONFIGURATION.md. A file in the root: the guide named after it, such as composer.json.guide.md for composer.json. A file in a provider package follows citomni/demo-provider instead. A missing guide adds no rules. When a guide links example files, read them too. The guides are binding for all code you write or change, also in an existing file. Never assume an existing contract, such as an API, a service, a cfg key, a route, a table or the template syntax: read it from its source, and stop and ask when it cannot be read. Never continue a style that deviates from the guides because the file already has it: align the whole method, constant or block that you change, and the rest of the file too, unless that would drown the change. Before delivery, check every changed file against its guides again, and say what still deviates. Report a conflict between a guide and the source instead of silently picking one.
+Before writing or changing a CitOmni file, read the README.md guides for its path in citomni/demo-app, from the top folder down to the file's folder, in one batch (for src/Service/Mailer.php: src/README.md and src/Service/README.md). A file in the root: the guide named after it, such as composer.json.guide.md for composer.json. A file in a provider package follows citomni/demo-provider instead. A missing guide adds no rules. When a guide links example files, read them too. The guides are binding for all code you write or change, also in an existing file. Never assume an existing contract, such as an API, a service, a cfg key, a route, a table or the template syntax: read it from its source, and stop and ask when it cannot be read. Never continue a style that deviates from the guides because the file already has it: align the whole method, constant or block that you change, and the rest of the file too, unless that would drown the change. Before delivery, check every changed file against its guides again, and say what still deviates. Report a conflict between a guide and the source instead of silently picking one.
 ```
 
 ---
@@ -389,7 +387,7 @@ The app sends no CORS headers, so a browser keeps the answers from a script on a
 | `db` | `citomni_cfg.{ENV}.php` | The host, the user and the name of the database, where they differ from the baseline of citomni/infrastructure |
 | `http.base_url` | `citomni_http_cfg.stage.php` and `citomni_http_cfg.prod.php` | The address of the app. Dev takes it from the request. |
 
-The comments in the files have the unit of each value, and [`config/CONFIGURATION.md`](config/CONFIGURATION.md) the order in which the files merge. `db` stands in the file of the environment, because each environment has a database of its own.
+The comments in the files have the unit of each value, and [`config/README.md`](config/README.md) the order in which the files merge. `db` stands in the file of the environment, because each environment has a database of its own.
 
 The app reads one secret, `db.password`, from `var/secrets/app.secret.{ENV}.php`. Its config also shows in comments where the mailer of citomni/infrastructure is set up, although the app sends no mail.
 

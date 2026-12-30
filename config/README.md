@@ -1,6 +1,6 @@
-# Configuration Directory
+# config/
 
-`citomni/installer` writes this file from `citomni/kernel`, so an application never changes it; see [Ownership](#ownership).
+Rules for the files in `config/` of an application. Every application also has `config/CONFIGURATION.md`, a summary that `citomni/installer` writes from `citomni/kernel`; see [Ownership](#ownership). This guide has the rules in full.
 
 ## Purpose
 
@@ -91,13 +91,13 @@ This is a web-server guard file for deployments where the config directory might
 
 ### `CONFIGURATION.md`
 
-This document explains the config directory contract. It is documentation only and is not read during bootstrap.
+A summary of this guide for the developer who opens the directory. It is documentation only and is not read during bootstrap.
 
 **Status:** Managed by `citomni/kernel`; see [Ownership](#ownership).
 
 **Role:**
-- Document which files exist and why.
-- Explain merge order and ownership.
+- Say what each file is for, and in which order the files merge.
+- Lead to this guide for the rest.
 - Make future archaeology less depressing.
 
 ### `citomni_cfg.php`
@@ -404,7 +404,7 @@ That means the installer may create missing files, but it must not silently repa
 
 Owning a create-only file includes deleting it. The installer cannot tell a deleted file from one that a package has just added, so `install` and `sync` create it again unless `config/citomni_installer.php` lists it under `omit`. An app that does not use the starter Controller of `citomni/http`, for example, lists `src/Http/Controller/AppController.php`. The citomni/installer README has the rules.
 
-`CONFIGURATION.md` and `.htaccess` are managed: The package that provides such a file keeps owning it. `sync` updates the file to the installed package, and the installer's block in `.gitignore` keeps it out of Git. Without explicit force, `sync` leaves a copy that the application has edited alone and writes the current version next to it as `.new`. A correction to this file therefore belongs in `install/scaffold/config/CONFIGURATION.md.stub` of `citomni/kernel`.
+`CONFIGURATION.md` and `.htaccess` are managed: The package that provides such a file keeps owning it. `sync` updates the file to the installed package, and the installer's block in `.gitignore` keeps it out of Git. Without explicit force, `sync` leaves a copy that the application has edited alone and writes the current version next to it as `.new`. A correction to `CONFIGURATION.md` therefore belongs in `install/scaffold/config/CONFIGURATION.md.stub` of `citomni/kernel`, and a correction to this guide in `config/README.md` of `citomni/demo-app`.
 
 Typical scaffold ownership:
 
@@ -540,7 +540,7 @@ Use `services.php` for cross-mode services. Use `services_http.php` or `services
 
 The `db` and `mail` nodes of `citomni/infrastructure` serve HTTP and CLI alike: a command or a job uses the same database and the same sender as a request. Put what every environment shares, such as the mail sender, in `citomni_cfg.php`, and the connection of each environment in `citomni_cfg.<env>.php`. A node that only an HTTP file sets leaves CLI on the baseline: the Db service connects to its default database, and the mailer throws `MailerConfigException` for want of a sender.
 
-Passwords never go in cfg. The services read them as secrets from `var/secrets/app.secret.<env>.php`: `db.password` and `mail.smtp.password` unless `db.password_secret` or `mail.smtp.password_secret` names another key. The same cfg files in `citomni/demo-app` show both nodes as commented examples.
+Passwords never go in cfg. The services read them as secrets from `var/secrets/app.secret.<env>.php`: `db.password` and `mail.smtp.password` unless `db.password_secret` or `mail.smtp.password_secret` names another key. The cfg files next to this guide show both nodes as commented examples.
 
 ## Recommended Defaults by App Type
 

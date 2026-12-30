@@ -73,9 +73,5 @@
 
 # Application rules: everything below takes precedence over both blocks above.
 
-# The guide for config files is read in this repository, so the app commits the file that
-# citomni/installer writes from citomni/kernel.
-!/config/CONFIGURATION.md
-
 # The file of the download example lies outside public/, so only its route serves it.
 !/var/storage/citomni_demo_app-http_file_download_example.pdf
