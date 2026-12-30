@@ -7,7 +7,7 @@ A Controller in the authenticated member section. `README.md` applies except whe
 - `class XController extends \CitOmni\Authenticate\Controller\MemberBaseController` (citomni/authenticate), not `BaseController`.
 - Extend it only when every action of the Controller requires a signed-in member. A Controller that mixes public and member-only actions keeps explicit guards per action instead.
 - To adapt a member page of a package, prefer extending the package's Controller: The actions that the subclass leaves alone keep their checks, such as recent authentication before a secret is shown. See Routes in `README.md` for the route entry.
-- Declare no `init()`: `MemberBaseController::init()` is final. It resolves the identity through `auth`, remembers the intended URL for an unauthenticated GET, redirects to the login path, assigns `$this->identity` and sends the member response headers. Its source is authoritative for the current behavior.
+- Declare no `init()`: `MemberBaseController::init()` is final. It resolves the identity through `auth`, remembers an unauthenticated page navigation as the destination after login, redirects every unauthenticated request to the login path, assigns `$this->identity` and sends the member response headers. A GET counts as a page navigation when its Fetch Metadata headers say `navigate` and `document` or, without these headers, whenever its `Accept` names `text/html`. Its source is authoritative for the current behavior.
 
 ## Rules
 
