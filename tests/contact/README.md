@@ -1,11 +1,11 @@
 # Contact suite
 
-Checks for the contact form: `\App\Util\ContactMessage`, `\App\Repository\ContactMessageRepository` and `\App\Operation\SendContactMessage`. They run on the real classes of citomni/kernel, with a double only for `App`, and without Composer's autoloader. `SendContactMessage` gets `\App\Tests\Support\BruteForceDouble` instead of the bruteForce service, so no case needs its counter table or cfg. The suite has two entry points, which `tests/run.php` runs as separate executions.
+Checks for the contact form: `\App\Util\ContactMessage`, `\App\Repository\ContactMessageRepository` and `\App\Operation\SendContactMessage`. They run on the real `App`, which [`TestApp`](https://github.com/citomni/testing#testapp) makes, and without Composer's autoloader. Its bruteForce service is `\App\Tests\Support\BruteForceDouble`, so no case needs the counter table or the cfg of the real one. The suite has two entry points, which `tests/run.php` runs as separate executions.
 
 | Entry point | Needs |
 |---|---|
-| `run.php` | `vendor/` from `composer install`, for citomni/kernel. The checks are isolated, with an app double that has no db service. |
-| `database.php` | `vendor/`, also for the real Db service of citomni/infrastructure, and a MySQL/MariaDB server. |
+| `run.php` | `vendor/` from `composer install`, with citomni/testing. The checks are isolated: The app has no `db` service. |
+| `database.php` | The same, and a MySQL/MariaDB server. The app has the real Db service of citomni/infrastructure. |
 
 `ContactController` itself is not covered: the suite tests the layers below the adapter.
 
@@ -27,7 +27,7 @@ Expected results, in that order:
 
 ## Database
 
-`database.php` connects as `root` to `127.0.0.1:3306` over TCP, with the password from `CITOMNI_TEST_PASSWORD`, as described in [`tests/README.md`](../README.md). Each run creates its own `citomni_demo_app_contact_test_<random>` database, imports `sql/citomni_demo-app.sql` and drops only that database in `finally`. Every check starts from an empty `demo_contact_messages` table. If a run is interrupted, remove any leftover `citomni_demo_app_contact_test_*` database after checking that no run is still going.
+`database.php` connects as `citomni_test` to `127.0.0.1:3306` over TCP, with the password from `CITOMNI_TEST_PASSWORD`, as described in [`tests/README.md`](../README.md#database-suites). Each run creates its own `citomni_test_demo_app_contact_<random>` database, imports `sql/citomni_demo-app.sql` and drops only that database when it ends. Every check starts from an empty `demo_contact_messages` table. If a run is interrupted, remove any leftover `citomni_test_demo_app_contact_*` database after checking that no run is still going.
 
 ## How it works
 

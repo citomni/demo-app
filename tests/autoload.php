@@ -16,15 +16,14 @@ declare(strict_types=1);
 namespace App\Tests;
 
 /*
- * Class loading of the suites and of the apps that they serve, not a suite of its own. A suite on
- * the real App requires this file and then tests/Support/cases.php. tests/bootstrap.php does so for
- * the suites with a double of App.
+ * Class loading of the suites and of the apps that they serve, not a suite of its own. A suite
+ * requires this file and then tests/Support/cases.php.
  *
  * Notes:
  * - The packages load from vendor/, which "composer install" fills. A suite that uses a class of a
  *   package that is not there fails.
- * - Composer's autoloader is never loaded, because it could load the kernel's App before a double
- *   is in place.
+ * - Composer's autoloader is never loaded, so the suites load only the packages that are listed
+ *   here.
  */
 
 \spl_autoload_register(static function (string $class): void {

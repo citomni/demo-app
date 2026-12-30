@@ -1,6 +1,6 @@
 # Words suite
 
-Isolated checks for `\App\Util\Words`. Words is a pure Util, so the checks call it directly: no app double, no database, no Composer autoloader.
+Isolated checks for `\App\Util\Words`. Words is a pure Util, so the checks call it directly: no app, no database, no Composer autoloader.
 
 ## Run
 

@@ -18,4 +18,4 @@ A Policy holds App-aware rules: whether something is allowed, required, valid or
 
 [`PublishingPolicy.php`](PublishingPolicy.php) returns the reasons a draft cannot be published, with the word limit from cfg `articles.min_words_to_publish`. `PublishArticle` refuses on any reason, and the dev draft list in `ArticleController::drafts()` shows them, so the rule lives in one place.
 
-Tests: [`tests/articles/run.php`](../../tests/articles/run.php), isolated with an app double that carries only the cfg the Policy reads.
+Tests: [`tests/articles/run.php`](../../tests/articles/run.php), isolated, on an app without a database whose cfg the cases choose.

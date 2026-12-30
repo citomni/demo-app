@@ -1,11 +1,11 @@
 # Articles suite
 
-Checks for the article example: `\App\Policy\PublishingPolicy`, `\App\Repository\ArticleRepository` and `\App\Operation\PublishArticle`. They run on the real classes of citomni/kernel, with a double only for `App`, and without Composer's autoloader. The suite has two entry points, which `tests/run.php` runs as separate executions.
+Checks for the article example: `\App\Policy\PublishingPolicy`, `\App\Repository\ArticleRepository` and `\App\Operation\PublishArticle`. They run on the real `App`, which [`TestApp`](https://github.com/citomni/testing#testapp) makes, and without Composer's autoloader. The suite has two entry points, which `tests/run.php` runs as separate executions.
 
 | Entry point | Needs |
 |---|---|
-| `run.php` | `vendor/` from `composer install`, for citomni/kernel. The checks are isolated, with an app double that has no services. |
-| `database.php` | `vendor/`, also for the real Db service of citomni/infrastructure, and a MySQL/MariaDB server. |
+| `run.php` | `vendor/` from `composer install`, with citomni/testing. The checks are isolated: The app has no `db` service. |
+| `database.php` | The same, and a MySQL/MariaDB server. The app has the real Db service of citomni/infrastructure. |
 
 ## Run
 
@@ -43,9 +43,9 @@ Expected result of `database.php` with the multi-process check:
 
 ## Database
 
-`database.php` connects as `root` to `127.0.0.1:3306` over TCP. The password is read from `CITOMNI_TEST_PASSWORD`; when it is not set, no password is sent. Use a local server whose databases may be created and dropped. The app's configuration is never loaded. The workers inherit the password through the environment; it is never passed on a command line.
+`database.php` connects as `citomni_test` to `127.0.0.1:3306` over TCP. The password is read from `CITOMNI_TEST_PASSWORD`; when it is not set, no password is sent. Use a local server whose databases may be created and dropped. The app's configuration is never loaded. The workers inherit the password through the environment; it is never passed on a command line.
 
-Each run creates its own `citomni_demo_app_articles_test_<random>` database (`utf8mb4_unicode_ci`), imports `sql/citomni_demo-app.sql` and drops only that database in `finally`. Every check starts from an empty `demo_articles` table. If a run is interrupted, remove any leftover `citomni_demo_app_articles_test_*` database after checking that no run is still going.
+Each run creates its own `citomni_test_demo_app_articles_<random>` database (`utf8mb4_unicode_ci`), imports `sql/citomni_demo-app.sql` and drops only that database when it ends. Every check starts from an empty `demo_articles` table. If a run is interrupted, remove any leftover `citomni_test_demo_app_articles_*` database after checking that no run is still going.
 
 When the server is down, `database.php` fails; nothing is skipped.
 
@@ -53,11 +53,11 @@ When the server is down, `database.php` fails; nothing is skipped.
 
 | File | Role |
 |---|---|
-| `run.php` | Isolated checks. The app double registers no `db` service, so code that reached the database would fail with "Unknown app component: app->db" instead of the expected exception. |
+| `run.php` | Isolated checks. The app has no provider and so no `db` service: Code that reached the database would fail with "Unknown app component: app->db" instead of the expected exception. |
 | `database.php` | Checks against the real schema through the real Db service. |
-| `worker.php` | Child for the multi-process check. Opens its connection, reports ready through a file, waits for the start gate, then publishes through the real `PublishArticle` and writes the result as JSON. The gate opens only when every worker is ready. Ready files, gate and output live in a run directory below the system temp directory, which the check removes. Every wait has a deadline, and a failure message quotes each worker's stdout and stderr. |
+| `worker.php` | Child for the multi-process check. Starts the app that `database.php` has made, opens its connection, reports ready through a file, waits for the start gate, then publishes through the real `PublishArticle` and writes the result as JSON. The gate opens only when every worker is ready. Ready files, gate and output live in the temporary directory of the suite, which is removed when it ends. Every wait has a deadline, and a failure message quotes each worker's stdout and stderr. |
 
-The state_changed check needs a competing write between the Operation's read and its write. It wraps the real Db service: right before the first `execute()`, the wrapper publishes the article on the admin connection. That check, and the second call in the markPublished() check, fail when `markPublished()` loses its `AND status = ?` guard. The multi-process check confirms the outcome under real concurrency, but cannot reliably catch that regression: a second write within the same second leaves the row unchanged, and the server then reports 0 affected rows.
+The state_changed check needs a competing write between the Operation's read and its write. The `db` service of its app is [`InterruptedDb`](../Support/InterruptedDb.php): the real Db service, which publishes the article on another connection right before the Operation's write. That check, and the second call in the markPublished() check, fail when `markPublished()` loses its `AND status = ?` guard. The multi-process check confirms the outcome under real concurrency, but cannot reliably catch that regression: a second write within the same second leaves the row unchanged, and the server then reports 0 affected rows.
 
 The listPublished() check pins the documented order, but it proves the `id DESC` tie-breaker only when the server sorts the rows itself, as MariaDB 10.11 does for this small fixture. A server that reads `ix_demo_articles_status_published` backwards returns tied rows in the same order without the tie-breaker.
 

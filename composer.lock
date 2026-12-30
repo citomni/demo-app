@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e6d0c07b7c5bc560bb74dd13f947b60c",
+    "content-hash": "2df46913e0bed24ad1e83989c4dc04fc",
     "packages": [
         {
             "name": "citomni/cli",
@@ -718,30 +718,34 @@
     "packages-dev": [
         {
             "name": "citomni/testing",
-            "version": "dev-main",
+            "version": "v1.0.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/citomni/testing.git",
-                "reference": "efb6c2bac681fa3208cba18de9812b760d3c6b80"
+                "reference": "aefc8abac6d26133aa659e7900ffe9fb245d001e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/citomni/testing/zipball/efb6c2bac681fa3208cba18de9812b760d3c6b80",
-                "reference": "efb6c2bac681fa3208cba18de9812b760d3c6b80",
+                "url": "https://api.github.com/repos/citomni/testing/zipball/aefc8abac6d26133aa659e7900ffe9fb245d001e",
+                "reference": "aefc8abac6d26133aa659e7900ffe9fb245d001e",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.5"
             },
+            "conflict": {
+                "citomni/http": "<1.0.5.5",
+                "citomni/infrastructure": "<1.0.0.5"
+            },
             "require-dev": {
-                "citomni/http": "^1.0",
-                "citomni/infrastructure": "^1.0"
+                "citomni/http": "^1.0.5.5",
+                "citomni/infrastructure": "^1.0.0.5"
             },
             "suggest": {
                 "citomni/http": "TestApp makes an app that answers requests with it.",
+                "citomni/infrastructure": "Its db service uses the database that a suite gives to TestApp.",
                 "ext-mysqli": "TestDatabase connects to the test server with it."
             },
-            "default-branch": true,
             "type": "library",
             "extra": {
                 "branch-alias": {
@@ -785,11 +789,11 @@
                 "testing-tools"
             ],
             "support": {
+                "docs": "https://github.com/citomni/testing/blob/main/README.md",
                 "email": "support@citomni.com",
                 "issues": "https://github.com/citomni/testing/issues",
-                "source": "https://github.com/citomni/testing",
-                "docs": "https://github.com/citomni/testing/blob/main/README.md",
-                "security": "https://github.com/citomni/.github/blob/main/SECURITY.md"
+                "security": "https://github.com/citomni/.github/blob/main/SECURITY.md",
+                "source": "https://github.com/citomni/testing"
             },
             "funding": [
                 {
@@ -805,14 +809,12 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-12-27T02:12:01+00:00"
+            "time": "2026-12-30T00:12:42+00:00"
         }
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "citomni/testing": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

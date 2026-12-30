@@ -32,10 +32,16 @@ if (\PHP_SAPI !== 'cli') {
 }
 
 \set_error_handler(static function (int $errno, string $errstr, string $errfile, int $errline): bool {
+	// Respects @, as the error handler of an app does.
+	if ((\error_reporting() & $errno) === 0) {
+		return false;
+	}
+
 	throw new \ErrorException($errstr, 0, $errno, $errfile, $errline);
 });
 
-require \dirname(__DIR__) . '/bootstrap.php';
+require \dirname(__DIR__) . '/autoload.php';
+require \dirname(__DIR__) . '/Support/cases.php';
 
 
 // -- 1. count() ----------------------------------------------------------------

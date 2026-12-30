@@ -15,34 +15,30 @@ declare(strict_types=1);
 
 namespace App\Tests\Support;
 
+use CitOmni\Kernel\Service\BaseService;
+
 /**
  * BruteForceDouble: Test double for the bruteForce service of citomni/infrastructure.
  *
  * Gives code under test a fixed rate limit verdict and keeps the arguments of every call, so
  * that a case can check what was asked and what was counted without the service's table or
- * cfg. A case registers it under the service id: $app->set('bruteForce', $double).
+ * cfg. The app of a suite gets it as its bruteForce service, where the case reads the calls.
+ *
+ * The option retry_after_seconds holds the verdict: The seconds for which every sender is
+ * blocked. Without it, nobody is.
  *
  * Rules:
  * - Keep the signatures of the real service in every member it has.
  * - Return only the keys of the real shapes that a case needs, so that code under test that
  *   reads another key fails loudly. Add the key here when a case needs it.
  */
-class BruteForceDouble {
+class BruteForceDouble extends BaseService {
 
 	/** @var list<array{context:string,identifier:?string,ip:?string}> Arguments of every status() call, oldest first. */
 	public array $statusCalls = [];
 
 	/** @var list<array{context:string,identifier:?string,ip:?string}> Arguments of every record() call, oldest first. */
 	public array $recordCalls = [];
-
-
-	/**
-	 * Create a double with a fixed verdict.
-	 *
-	 * @param  int  $retryAfterSeconds  0 for a sender that is not blocked; otherwise the seconds that status() reports while it blocks.
-	 */
-	public function __construct(private readonly int $retryAfterSeconds = 0) {
-	}
 
 
 	/**
@@ -56,10 +52,11 @@ class BruteForceDouble {
 	 */
 	public function status(string $context, ?string $identifier = null, ?string $ip = null): array {
 		$this->statusCalls[] = ['context' => $context, 'identifier' => $identifier, 'ip' => $ip];
+		$retryAfterSeconds = $this->options['retry_after_seconds'] ?? 0;
 
 		return [
-			'blocked'             => $this->retryAfterSeconds > 0,
-			'retry_after_seconds' => $this->retryAfterSeconds,
+			'blocked'             => $retryAfterSeconds > 0,
+			'retry_after_seconds' => $retryAfterSeconds,
 		];
 	}
 

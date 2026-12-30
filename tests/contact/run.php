@@ -18,23 +18,24 @@ namespace App\Tests;
 use App\Operation\SendContactMessage;
 use App\Repository\ContactMessageRepository;
 use App\Tests\Support\BruteForceDouble;
-use App\Tests\Support\Kernel\App;
 use App\Util\ContactMessage;
+use CitOmni\Testing\TempDir;
+use CitOmni\Testing\TestApp;
 
 /*
  * Isolated suite for the contact form: the field rules of ContactMessage, the guard
  * of ContactMessageRepository, and the decisions of SendContactMessage.
  *
- * The app double registers no db service. Code that reaches persistence throws the
- * double's \RuntimeException, so a case can tell a refused message from a stored one
- * without a database. SendContactMessage gets a BruteForceDouble, which shows what
- * was counted.
+ * The app has no provider, so it has no db service. Code that reaches persistence throws
+ * "Unknown app component: app->db", so a case can tell a refused message from a stored one
+ * without a database. The bruteForce service is a BruteForceDouble, which shows what was
+ * counted.
  *
  * Usage:
  *   php tests/contact/run.php
  *
  * Notes:
- * - Needs vendor/ from "composer install" for the cfg and the base classes of citomni/kernel.
+ * - Needs vendor/ from "composer install", with citomni/testing.
  */
 
 if (\PHP_SAPI !== 'cli') {
@@ -42,10 +43,22 @@ if (\PHP_SAPI !== 'cli') {
 }
 
 \set_error_handler(static function (int $errno, string $errstr, string $errfile, int $errline): bool {
+	// Respects @, as the error handler of an app does.
+	if ((\error_reporting() & $errno) === 0) {
+		return false;
+	}
+
 	throw new \ErrorException($errstr, 0, $errno, $errfile, $errline);
 });
 
-require \dirname(__DIR__) . '/bootstrap.php';
+require \dirname(__DIR__) . '/autoload.php';
+require \dirname(__DIR__) . '/Support/cases.php';
+
+
+/** Services of an app whose rate limit blocks every sender for two minutes. */
+const BLOCKING = ['bruteForce' => ['class' => BruteForceDouble::class, 'options' => ['retry_after_seconds' => 120]]];
+
+$testApp = new TestApp(TempDir::create('demo_app_contact') . '/app', [], services: ['bruteForce' => BruteForceDouble::class]);
 
 
 /**
@@ -88,24 +101,10 @@ function emailOfLength(int $length): string {
 
 
 /**
- * Create an app double with the given bruteForce double and no db service.
- *
- * @param  BruteForceDouble  $bruteForce
- * @return App
- */
-function appWith(BruteForceDouble $bruteForce): App {
-	$app = new App();
-	$app->set('bruteForce', $bruteForce);
-
-	return $app;
-}
-
-
-/**
  * Fail the current case unless the action gets as far as the database.
  *
- * The app double has no db service, so an action that reaches it throws the double's
- * \RuntimeException for app->db.
+ * The app has no db service, so an action that reaches it throws the \RuntimeException of
+ * App for app->db.
  *
  * @param  \Closure  $action  Code that must reach the database.
  * @return void
@@ -154,8 +153,8 @@ test('ContactMessage reports invalid for a malformed e-mail address and for inva
 // The guard keeps out only what its columns would not hold unchanged; the form rules
 // belong to the callers.
 
-test('ContactMessageRepository refuses a value that does not fit its column before it reaches the database', function (): void {
-	$messages = new ContactMessageRepository(new App());
+test('ContactMessageRepository refuses a value that does not fit its column before it reaches the database', function () use ($testApp): void {
+	$messages = new ContactMessageRepository($testApp->app());
 
 	throws(\InvalidArgumentException::class, fn() => $messages->insert(\str_repeat('é', 101), 'ada@example.com', 'Hello'));
 	throws(\InvalidArgumentException::class, fn() => $messages->insert('Ada', emailOfLength(255), 'Hello'));
@@ -165,8 +164,8 @@ test('ContactMessageRepository refuses a value that does not fit its column befo
 	throws(\InvalidArgumentException::class, fn() => $messages->insert('Ada', 'ada@example.com', \str_repeat('é', 32768)));
 });
 
-test('ContactMessageRepository checks the trimmed values and leaves the form rules to its callers', function (): void {
-	$messages = new ContactMessageRepository(new App());
+test('ContactMessageRepository checks the trimmed values and leaves the form rules to its callers', function () use ($testApp): void {
+	$messages = new ContactMessageRepository($testApp->app());
 
 	reachesDatabase(fn() => $messages->insert(' ' . \str_repeat('é', 100) . " \n", 'ada@example.com', 'Hello'));
 	reachesDatabase(fn() => $messages->insert('', 'ada.example.com', ''));
@@ -177,22 +176,22 @@ test('ContactMessageRepository checks the trimmed values and leaves the form rul
 // Statuses are compared as strings, like the reason codes: Adapters may pass them on,
 // so renaming one is a breaking change.
 
-test('SendContactMessage accepts a valid message: preflight() reports ok, and execute() stores it before it counts it', function (): void {
-	$bruteForce = new BruteForceDouble();
-	$sending = new SendContactMessage(appWith($bruteForce));
+test('SendContactMessage accepts a valid message: preflight() reports ok, and execute() stores it before it counts it', function () use ($testApp): void {
+	$app = $testApp->app();
+	$sending = new SendContactMessage($app);
 	$result = $sending->preflight(' Ada ', ' ada@example.com ', 'Hello', '203.0.113.7');
 
 	check($result === ['status' => 'ok', 'message_id' => null, 'retry_after_seconds' => 0, 'problems' => []], 'Unexpected result: ' . \json_encode($result));
-	check($bruteForce->statusCalls === [['context' => 'contact', 'identifier' => 'ada@example.com', 'ip' => '203.0.113.7']], 'Unexpected status() calls: ' . \json_encode($bruteForce->statusCalls));
-	check($bruteForce->recordCalls === [], 'preflight() counted the message');
+	check($app->bruteForce->statusCalls === [['context' => 'contact', 'identifier' => 'ada@example.com', 'ip' => '203.0.113.7']], 'Unexpected status() calls: ' . \json_encode($app->bruteForce->statusCalls));
+	check($app->bruteForce->recordCalls === [], 'preflight() counted the message');
 
 	reachesDatabase(fn() => $sending->execute(' Ada ', ' ada@example.com ', 'Hello', '203.0.113.7'));
-	check($bruteForce->recordCalls === [], 'execute() counted the message before it was stored');
+	check($app->bruteForce->recordCalls === [], 'execute() counted the message before it was stored');
 });
 
-test('SendContactMessage reports invalid with the problems of the trimmed fields, and neither stores nor counts the message', function (): void {
-	$bruteForce = new BruteForceDouble();
-	$sending = new SendContactMessage(appWith($bruteForce));
+test('SendContactMessage reports invalid with the problems of the trimmed fields, and neither stores nor counts the message', function () use ($testApp): void {
+	$app = $testApp->app();
+	$sending = new SendContactMessage($app);
 	$fields = [" \t ", ' ada.example.com ', \str_repeat('é', 5001)];
 	$expected = [
 		'status'              => 'invalid',
@@ -203,26 +202,26 @@ test('SendContactMessage reports invalid with the problems of the trimmed fields
 
 	check(($result = $sending->preflight(...$fields, ip: '203.0.113.7')) === $expected, 'Unexpected preflight() result: ' . \json_encode($result));
 	check(($result = $sending->execute(...$fields, ip: '203.0.113.7')) === $expected, 'Unexpected execute() result: ' . \json_encode($result));
-	check($bruteForce->recordCalls === [], 'A refused message was counted');
+	check($app->bruteForce->recordCalls === [], 'A refused message was counted');
 });
 
-test('SendContactMessage reports rate_limited before it checks the fields, and neither stores nor counts the message', function (): void {
-	$bruteForce = new BruteForceDouble(120);
-	$sending = new SendContactMessage(appWith($bruteForce));
+test('SendContactMessage reports rate_limited before it checks the fields, and neither stores nor counts the message', function () use ($testApp): void {
+	$app = $testApp->app(services: BLOCKING);
+	$sending = new SendContactMessage($app);
 	$expected = ['status' => 'rate_limited', 'message_id' => null, 'retry_after_seconds' => 120, 'problems' => []];
 
 	check(($result = $sending->preflight('', 'ada@example.com', '', '203.0.113.7')) === $expected, 'Unexpected preflight() result: ' . \json_encode($result));
 	check(($result = $sending->execute('', 'ada@example.com', '', '203.0.113.7')) === $expected, 'Unexpected execute() result: ' . \json_encode($result));
-	check($bruteForce->recordCalls === [], 'A refused message was counted');
+	check($app->bruteForce->recordCalls === [], 'A refused message was counted');
 });
 
-test('SendContactMessage asks for no rate limit without an e-mail address and an IP', function (): void {
-	// A blocking double: Had status() been asked, the result would be rate_limited.
-	$bruteForce = new BruteForceDouble(120);
-	$result = (new SendContactMessage(appWith($bruteForce)))->execute('Ada', ' ', 'Hello', null);
+test('SendContactMessage asks for no rate limit without an e-mail address and an IP', function () use ($testApp): void {
+	// Had status() been asked, the result would be rate_limited.
+	$app = $testApp->app(services: BLOCKING);
+	$result = (new SendContactMessage($app))->execute('Ada', ' ', 'Hello', null);
 
 	check($result['status'] === 'invalid' && $result['problems'] === ['email' => 'required'], 'Unexpected result: ' . \json_encode($result));
-	check($bruteForce->statusCalls === [], 'status() was asked without a sender');
+	check($app->bruteForce->statusCalls === [], 'status() was asked without a sender');
 });
 
 done();
