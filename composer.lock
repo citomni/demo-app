@@ -275,20 +275,20 @@
         },
         {
             "name": "citomni/image",
-            "version": "v1.0.0.3",
+            "version": "v1.0.0.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/citomni/image.git",
-                "reference": "ab6a7a549e7818cddc73f46326031039c3daf00f"
+                "reference": "ff74eb8e73bcb30d23801cdf22c9e0dc9b6e5390"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/citomni/image/zipball/ab6a7a549e7818cddc73f46326031039c3daf00f",
-                "reference": "ab6a7a549e7818cddc73f46326031039c3daf00f",
+                "url": "https://api.github.com/repos/citomni/image/zipball/ff74eb8e73bcb30d23801cdf22c9e0dc9b6e5390",
+                "reference": "ff74eb8e73bcb30d23801cdf22c9e0dc9b6e5390",
                 "shasum": ""
             },
             "require": {
-                "citomni/kernel": "^1.0.2.7",
+                "citomni/kernel": "^1.0.2.8",
                 "ext-gd": "*",
                 "ext-zlib": "*",
                 "php": "^8.5"
@@ -361,7 +361,7 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-10-15T12:04:27+00:00"
+            "time": "2026-12-26T00:23:45+00:00"
         },
         {
             "name": "citomni/infrastructure",
@@ -634,16 +634,16 @@
         },
         {
             "name": "phpmailer/phpmailer",
-            "version": "v7.5.0",
+            "version": "v7.5.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/PHPMailer/PHPMailer.git",
-                "reference": "1e4667f4341d9c084a5ab1f1cb8399f99f5a6741"
+                "reference": "8329e383f55ed60ac0b877fcc8d319ac0c7ceb44"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/PHPMailer/PHPMailer/zipball/1e4667f4341d9c084a5ab1f1cb8399f99f5a6741",
-                "reference": "1e4667f4341d9c084a5ab1f1cb8399f99f5a6741",
+                "url": "https://api.github.com/repos/PHPMailer/PHPMailer/zipball/8329e383f55ed60ac0b877fcc8d319ac0c7ceb44",
+                "reference": "8329e383f55ed60ac0b877fcc8d319ac0c7ceb44",
                 "shasum": ""
             },
             "require": {
@@ -704,7 +704,7 @@
             "description": "PHPMailer is a full-featured email creation and transfer class for PHP",
             "support": {
                 "issues": "https://github.com/PHPMailer/PHPMailer/issues",
-                "source": "https://github.com/PHPMailer/PHPMailer/tree/v7.5.0"
+                "source": "https://github.com/PHPMailer/PHPMailer/tree/v7.5.3"
             },
             "funding": [
                 {
@@ -712,7 +712,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-07T09:11:57+00:00"
+            "time": "2026-12-29T17:40:06+00:00"
         }
     ],
     "packages-dev": [
