@@ -149,13 +149,13 @@ Placeholder names; replace them with the real ones, and leave out the sections w
 
 ## What this app owns
 
-- **<Decision, invariant or data>.** <Its extent.>
+- **<A decision, an invariant or data, by name>.** <Its extent, and the class or table that has it.>
 
 ---
 
 ## What this app does not own
 
-- **<Responsibility>.** <Its owner.>
+- **<A responsibility that a reader could look for here, by name>.** <Its owner, by name.>
 
 ---
 
@@ -170,7 +170,7 @@ Placeholder names; replace them with the real ones, and leave out the sections w
 ## Requirements
 
 - PHP, its extensions and the packages, in the versions that `composer.json` requires
-- <The database server and the web server.>
+- <The database server and the web server, with the versions and the modules that the app needs.>
 
 ---
 
@@ -204,7 +204,7 @@ Placeholder names; replace them with the real ones, and leave out the sections w
 
 ### First deployment
 
-<What differs from Installation.>
+<What differs from Installation, in the order of the steps.>
 
 ### Update
 
@@ -222,7 +222,7 @@ Placeholder names; replace them with the real ones, and leave out the sections w
 composer test
 ```
 
-<What the suites need.>
+<What the suites need, such as a database server.>
 
 ---
 
@@ -246,19 +246,20 @@ The app follows the [CitOmni Coding & Documentation Conventions](https://github.
 
 ## Author
 
-Developed by <author>. Copyright (c) <year>-present <rights holder>.
+Developed by <the author, by name>. Copyright (c) <the year, in digits>-present <the rights holder, by name>.
 
 ---
 
-CitOmni - low overhead, high performance, ready for anything.
+<The closing line, when the Composer name starts with citomni/: CitOmni - low overhead, high performance, ready for anything.>
 ````
 
+- GitHub leaves out a text that it can read as an HTML tag, such as `<Its owner.>`. Each text in angle brackets in the pattern has a character that no tag has at that place, such as a comma after a word, so one that you have forgotten shows on the page.
 - The rights holder and the year are those of `LICENSE`.
-- The closing line is that of the CitOmni project. Only an open source app of that project has it.
+- Every app whose Composer name starts with `citomni/` has the closing line, whatever its license. No other app has it.
 - A proprietary app has this text under License instead:
 
   ```markdown
-  **example.com** is proprietary software of **<rights holder>**. All rights reserved. Use is subject to the terms in [LICENSE](LICENSE) and [NOTICE](NOTICE).
+  **example.com** is proprietary software of **<the rights holder, by name>**. All rights reserved. Use is subject to the terms in [LICENSE](LICENSE) and [NOTICE](NOTICE).
   ```
 
 - When somebody else owns the content of the app, such as the texts and images of a customer's website, License says who owns what.
