@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2df46913e0bed24ad1e83989c4dc04fc",
+    "content-hash": "d90481b6ef6426683837393ce0adf681",
     "packages": [
         {
             "name": "citomni/cli",
@@ -98,16 +98,16 @@
         },
         {
             "name": "citomni/demo-provider",
-            "version": "v1.0.0.2",
+            "version": "v1.0.0.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/citomni/demo-provider.git",
-                "reference": "181a8d1ab6146553f221c821cfff36fa46addf39"
+                "reference": "67ba543b2fe3d08b69341e4920ccd7ea37950842"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/citomni/demo-provider/zipball/181a8d1ab6146553f221c821cfff36fa46addf39",
-                "reference": "181a8d1ab6146553f221c821cfff36fa46addf39",
+                "url": "https://api.github.com/repos/citomni/demo-provider/zipball/67ba543b2fe3d08b69341e4920ccd7ea37950842",
+                "reference": "67ba543b2fe3d08b69341e4920ccd7ea37950842",
                 "shasum": ""
             },
             "require": {
@@ -189,7 +189,7 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-12-29T23:41:33+00:00"
+            "time": "2026-12-31T01:54:43+00:00"
         },
         {
             "name": "citomni/http",
