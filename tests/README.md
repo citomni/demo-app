@@ -33,7 +33,7 @@ After its own suites, the runner runs those of each installed package of the lis
 - A package's suite that loads a package the app does not install skips itself, as [citomni/demo-provider](https://github.com/citomni/demo-provider/blob/main/tests/README.md#other-packages) describes. A skip is no failure; a failed check is.
 - A package installed without suites, such as from a dist archive where `tests/` is `export-ignore`, is listed under `== packages without suites`. A package from a path repository keeps its `tests/`.
 - Arguments choose what runs: `app` for the app's own suites, `<vendor>/<package>` for a package. A named package that is not installed, or has no suites, fails the run.
-- `tests/vendors.php` is read only when the runner gets no arguments, so a named package runs whatever its vendor. A file that returns anything but a list of non-empty strings fails the run.
+- `tests/vendors.php` is read only when the runner gets no arguments, so a named package runs whatever its vendor. A file that returns anything but a list of Composer vendor names fails the run.
 
 ## Writing a suite
 
