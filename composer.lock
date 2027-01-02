@@ -463,21 +463,24 @@
         },
         {
             "name": "citomni/installer",
-            "version": "v1.0.0.6",
+            "version": "v1.0.0.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/citomni/installer.git",
-                "reference": "bb875d9aa14bf71da7fe3dc1860c7f15982a9d7c"
+                "reference": "201700648bd5667fada8eb83473da05bfc60c0e1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/citomni/installer/zipball/bb875d9aa14bf71da7fe3dc1860c7f15982a9d7c",
-                "reference": "bb875d9aa14bf71da7fe3dc1860c7f15982a9d7c",
+                "url": "https://api.github.com/repos/citomni/installer/zipball/201700648bd5667fada8eb83473da05bfc60c0e1",
+                "reference": "201700648bd5667fada8eb83473da05bfc60c0e1",
                 "shasum": ""
             },
             "require": {
                 "citomni/kernel": "^1.0.2.8",
                 "php": "^8.5"
+            },
+            "require-dev": {
+                "citomni/testing": "^1.0"
             },
             "suggest": {
                 "citomni/cli": "Provides CLI runtime and package-owned CLI scaffold manifests that citomni/installer can discover, install, repair, and sync.",
@@ -546,7 +549,7 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-10-17T11:36:28+00:00"
+            "time": "2026-12-30T11:58:20+00:00"
         },
         {
             "name": "citomni/kernel",
@@ -731,16 +734,16 @@
     "packages-dev": [
         {
             "name": "citomni/testing",
-            "version": "v1.0.0.0",
+            "version": "v1.0.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/citomni/testing.git",
-                "reference": "aefc8abac6d26133aa659e7900ffe9fb245d001e"
+                "reference": "dae2e73ee517f9a13fc4ff74c2203866db19e284"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/citomni/testing/zipball/aefc8abac6d26133aa659e7900ffe9fb245d001e",
-                "reference": "aefc8abac6d26133aa659e7900ffe9fb245d001e",
+                "url": "https://api.github.com/repos/citomni/testing/zipball/dae2e73ee517f9a13fc4ff74c2203866db19e284",
+                "reference": "dae2e73ee517f9a13fc4ff74c2203866db19e284",
                 "shasum": ""
             },
             "require": {
@@ -822,7 +825,7 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-12-30T00:12:42+00:00"
+            "time": "2026-12-30T03:27:58+00:00"
         }
     ],
     "aliases": [],
