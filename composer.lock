@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1c2957c4f171c58d81a0cad89d0a7fb3",
+    "content-hash": "abc9b235cc23cd07e82063532af04196",
     "packages": [
         {
             "name": "citomni/cli",
@@ -550,16 +550,16 @@
         },
         {
             "name": "citomni/kernel",
-            "version": "v1.0.3.3",
+            "version": "v1.0.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/citomni/kernel.git",
-                "reference": "a5d209e908e911327601eab12511b21be4961180"
+                "reference": "637cba9e914362a483fb1961a05e850a7f5df22a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/citomni/kernel/zipball/a5d209e908e911327601eab12511b21be4961180",
-                "reference": "a5d209e908e911327601eab12511b21be4961180",
+                "url": "https://api.github.com/repos/citomni/kernel/zipball/637cba9e914362a483fb1961a05e850a7f5df22a",
+                "reference": "637cba9e914362a483fb1961a05e850a7f5df22a",
                 "shasum": ""
             },
             "require": {
@@ -643,7 +643,7 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2027-01-02T10:32:47+00:00"
+            "time": "2027-01-02T14:43:15+00:00"
         },
         {
             "name": "phpmailer/phpmailer",

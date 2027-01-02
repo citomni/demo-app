@@ -50,4 +50,4 @@ Commit `composer.lock`, so that every clone of the app installs the same release
 
 ## Example
 
-[`composer.json`](composer.json) of this app, which runs in both modes and installs releases only.
+[`composer.json`](composer.json) of this app, which runs in both modes and installs releases only. citomni/kernel is in `require`, although the other CitOmni packages require it as well: The app's own code uses `Moment`, and no constraint of another package promises a release that has it.

@@ -21,6 +21,7 @@ use App\Repository\ArticleRepository;
 use App\Util\Words;
 use CitOmni\Http\Util\PositiveInt;
 use CitOmni\Kernel\Controller\BaseController;
+use CitOmni\Kernel\Util\Moment;
 
 
 /**
@@ -37,9 +38,6 @@ class ArticleController extends BaseController {
 
 	/** Maximum number of articles in each list. */
 	private const LIST_LIMIT = 20;
-
-	/** Format of a moment in the JSON answers: ISO 8601 with its timezone, such as 2026-12-24T07:00:00Z. */
-	private const MOMENT_FORMAT = 'Y-m-d\TH:i:sp';
 
 
 	/**
@@ -86,7 +84,7 @@ class ArticleController extends BaseController {
 			$articles[] = [
 				'id'           => $article['id'],
 				'title'        => $article['title'],
-				'published_at' => (new \DateTimeImmutable($article['published_at']))->format(self::MOMENT_FORMAT),
+				'published_at' => Moment::iso($article['published_at']),
 			];
 		}
 
@@ -150,7 +148,7 @@ class ArticleController extends BaseController {
 				'id'           => $article['id'],
 				'title'        => $article['title'],
 				'body'         => $article['body'],
-				'published_at' => (new \DateTimeImmutable($article['published_at']))->format(self::MOMENT_FORMAT),
+				'published_at' => Moment::iso($article['published_at']),
 			],
 		]);
 	}
