@@ -38,6 +38,9 @@ class ArticleController extends BaseController {
 	/** Maximum number of articles in each list. */
 	private const LIST_LIMIT = 20;
 
+	/** Format of a moment in the JSON answers: ISO 8601 with its timezone, such as 2026-12-24T07:00:00Z. */
+	private const MOMENT_FORMAT = 'Y-m-d\TH:i:sp';
+
 
 	/**
 	 * Run setup and guards that every action needs.
@@ -70,6 +73,7 @@ class ArticleController extends BaseController {
 	 *
 	 * Behavior:
 	 * - 200 with {"ok": true, "result": [{id, title, published_at}, ...]}.
+	 * - published_at states its timezone, as 2026-12-24T07:00:00Z.
 	 *
 	 * @return never
 	 * @see \App\Repository\ArticleRepository::listPublished()  The order of the articles.
@@ -82,7 +86,7 @@ class ArticleController extends BaseController {
 			$articles[] = [
 				'id'           => $article['id'],
 				'title'        => $article['title'],
-				'published_at' => $article['published_at'],
+				'published_at' => (new \DateTimeImmutable($article['published_at']))->format(self::MOMENT_FORMAT),
 			];
 		}
 
@@ -124,6 +128,7 @@ class ArticleController extends BaseController {
 	 *
 	 * Behavior:
 	 * - 200 with {"ok": true, "result": {id, title, body, published_at}}.
+	 * - published_at states its timezone, as 2026-12-24T07:00:00Z.
 	 * - 404 problem document when no published article has the id.
 	 *
 	 * @param  string  $id  Article id as captured by the route.
@@ -145,7 +150,7 @@ class ArticleController extends BaseController {
 				'id'           => $article['id'],
 				'title'        => $article['title'],
 				'body'         => $article['body'],
-				'published_at' => $article['published_at'],
+				'published_at' => (new \DateTimeImmutable($article['published_at']))->format(self::MOMENT_FORMAT),
 			],
 		]);
 	}

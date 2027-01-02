@@ -175,7 +175,7 @@ The texts of the pages exist in Danish and English, and the app shows the Danish
    mysql -u root -p citomni < vendor/citomni/demo-provider/sql/citomni_demo-provider.sql
    ```
 
-   A database that has the tables already takes the migrations that it lacks instead, from `sql/migrations/` and from the `sql/migrations/` folder of each package, each folder in name order.
+   A database that has the tables already takes the migrations that it lacks instead, from `sql/migrations/` and from the `sql/migrations/` folder of each package, each folder in name order. The comment at the top of each says which databases need it, and when to run it.
 
 4. Put the password of the database user in `var/secrets/app.secret.dev.php`, in place of the commented line for `db.password`:
 
@@ -229,7 +229,7 @@ curl http://demo-app.test/articles.json
 ```
 
 ```text
-{"ok":true,"result":[{"id":1,"title":"Hello CitOmni","published_at":"2026-12-30 22:58:04"}]}
+{"ok":true,"result":[{"id":1,"title":"Hello CitOmni","published_at":"2027-01-02T10:59:08Z"}]}
 ```
 
 The notice stays until you end it:
@@ -360,10 +360,10 @@ Four addresses answer programs. They take `GET` and `HEAD` and need no login, an
 A JSON answer with status 200 has the data in `result`, as a list or as one object:
 
 ```json
-{"ok":true,"result":[{"id":1,"title":"Hello CitOmni","published_at":"2026-12-30 22:58:04"}]}
+{"ok":true,"result":[{"id":1,"title":"Hello CitOmni","published_at":"2027-01-02T10:59:08Z"}]}
 ```
 
-`published_at` is a local time without an offset, by the clock of the database session. That is the time zone of cfg `locale.timezone`, unless cfg `db.timezone` names another one.
+`published_at` is in UTC, as its `Z` says, whatever the time zone of the app is. The pages show the same moment in the time zone of cfg `locale.timezone`.
 
 `/contact.json` is no part of the API. It takes only a message with the CSRF token and the captcha of a form that the same session has loaded.
 
@@ -384,6 +384,7 @@ The app sends no CORS headers, so a browser keeps the answers from a script on a
 | `security.bruteforce.contact` | `citomni_cfg.php` | How many messages one sender can store within how many minutes, and how long a sender who reaches the limit waits. With a value below 1, sending a message answers 500. |
 | `demo_provider.notices.max_visible` | `citomni_cfg.php` | How many notices a page shows. With a value below 1, every page answers 500. |
 | `locale.language` and `locale.icu_locale` | `citomni_cfg.php` | The language of the texts and the form of the dates: `da` and `da_DK`, or `en` and `en_GB` |
+| `locale.timezone` | `citomni_cfg.php` | The time zone in which the pages show times, and in which people type them. The stored times are in UTC and stay as they are when it changes. |
 | `db` | `citomni_cfg.{ENV}.php` | The host, the user and the name of the database, where they differ from the baseline of citomni/infrastructure |
 | `http.base_url` | `citomni_http_cfg.stage.php` and `citomni_http_cfg.prod.php` | The address of the app. Dev takes it from the request. |
 
@@ -428,7 +429,7 @@ The steps below are for prod, in a checkout on the server, which needs Git and C
 Settle two things while the app still runs:
 
 - **The commit.** Choose one that you have tried on another machine, and get it with `git fetch`. On the server, `git diff HEAD` must show nothing but the line `classmap-authoritative` in `composer.json`, which citomni/installer has set to `true`.
-- **The migrations.** They are in `sql/migrations/` of the app and of each package. The database decides which ones it lacks, and not the file names: Each difference between its tables and the schema files of the app and its packages at that commit must be one that a migration settles. A migration that changes rows alone makes no such difference, so keep a note of those that have run. The comment at the top of a migration says what it requires, and whether it goes before or after the code.
+- **The migrations.** They are in `sql/migrations/` of the app and of each package. The database decides which ones it lacks, and not the file names: Each difference between its tables and the schema files of the app and its packages at that commit must be one that a migration settles, apart from the table `citomni_migrations`, which no schema file has. That table is the record of the migrations that change rows, because they make no such difference. The comment at the top of a migration says which databases need it, what it requires, and whether it goes before or after the code.
 
 When a difference has no migration, or the order is not clear, find out why before you update. Then take these steps, and stop at the first one that fails:
 

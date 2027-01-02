@@ -4,25 +4,28 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d90481b6ef6426683837393ce0adf681",
+    "content-hash": "1c2957c4f171c58d81a0cad89d0a7fb3",
     "packages": [
         {
             "name": "citomni/cli",
-            "version": "v1.0.1.1",
+            "version": "v1.0.1.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/citomni/cli.git",
-                "reference": "d5c895e95d3e9ebc6c201eb631e7ef6add62a7e6"
+                "reference": "a297f4475f2cdf05d7cd030daa3fd798bd4cfcfc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/citomni/cli/zipball/d5c895e95d3e9ebc6c201eb631e7ef6add62a7e6",
-                "reference": "d5c895e95d3e9ebc6c201eb631e7ef6add62a7e6",
+                "url": "https://api.github.com/repos/citomni/cli/zipball/a297f4475f2cdf05d7cd030daa3fd798bd4cfcfc",
+                "reference": "a297f4475f2cdf05d7cd030daa3fd798bd4cfcfc",
                 "shasum": ""
             },
             "require": {
-                "citomni/kernel": "^1.0.2.8",
+                "citomni/kernel": "^1.0.3.3",
                 "php": "^8.5"
+            },
+            "require-dev": {
+                "citomni/testing": "^1.0@dev"
             },
             "suggest": {
                 "citomni/http": "Lets cache:warm and cache:clear handle the HTTP caches (--mode=http, and HTTP in --mode=all)",
@@ -94,30 +97,30 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-10-17T14:29:07+00:00"
+            "time": "2027-01-02T10:32:05+00:00"
         },
         {
             "name": "citomni/demo-provider",
-            "version": "v1.0.0.3",
+            "version": "v1.0.0.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/citomni/demo-provider.git",
-                "reference": "67ba543b2fe3d08b69341e4920ccd7ea37950842"
+                "reference": "e8916d4292e403537c69db018ac0827885ba7e2e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/citomni/demo-provider/zipball/67ba543b2fe3d08b69341e4920ccd7ea37950842",
-                "reference": "67ba543b2fe3d08b69341e4920ccd7ea37950842",
+                "url": "https://api.github.com/repos/citomni/demo-provider/zipball/e8916d4292e403537c69db018ac0827885ba7e2e",
+                "reference": "e8916d4292e403537c69db018ac0827885ba7e2e",
                 "shasum": ""
             },
             "require": {
-                "citomni/infrastructure": "^1.0.1.2",
+                "citomni/infrastructure": "^1.0.1.8",
                 "ext-mbstring": "*",
                 "php": "^8.5"
             },
             "conflict": {
                 "citomni/cli": "<1.0.0.9",
-                "citomni/http": "<1.0.6.3"
+                "citomni/http": "<1.0.6.4"
             },
             "require-dev": {
                 "citomni/testing": "^1.0@dev"
@@ -189,24 +192,24 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-12-31T01:54:43+00:00"
+            "time": "2027-01-02T12:19:48+00:00"
         },
         {
             "name": "citomni/http",
-            "version": "v1.0.6.3",
+            "version": "v1.0.6.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/citomni/http.git",
-                "reference": "65dd5875edd65f81d64c7f9e1587ecb283aab3fb"
+                "reference": "d47110bbfcc4067ab766baa39c6724531b1cff4d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/citomni/http/zipball/65dd5875edd65f81d64c7f9e1587ecb283aab3fb",
-                "reference": "65dd5875edd65f81d64c7f9e1587ecb283aab3fb",
+                "url": "https://api.github.com/repos/citomni/http/zipball/d47110bbfcc4067ab766baa39c6724531b1cff4d",
+                "reference": "d47110bbfcc4067ab766baa39c6724531b1cff4d",
                 "shasum": ""
             },
             "require": {
-                "citomni/kernel": "^1.0.2.8",
+                "citomni/kernel": "^1.0.3.3",
                 "ext-intl": "*",
                 "php": "^8.5"
             },
@@ -274,7 +277,7 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-12-29T17:10:40+00:00"
+            "time": "2027-01-02T09:39:36+00:00"
         },
         {
             "name": "citomni/image",
@@ -368,26 +371,27 @@
         },
         {
             "name": "citomni/infrastructure",
-            "version": "v1.0.1.7",
+            "version": "v1.0.1.8",
             "source": {
                 "type": "git",
                 "url": "https://github.com/citomni/infrastructure.git",
-                "reference": "3a2901a0da9c70add58f1bfb78e1e91ebe64a6a0"
+                "reference": "0be3a25a14adca0982592ec3b8129fa4a3aaeb37"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/citomni/infrastructure/zipball/3a2901a0da9c70add58f1bfb78e1e91ebe64a6a0",
-                "reference": "3a2901a0da9c70add58f1bfb78e1e91ebe64a6a0",
+                "url": "https://api.github.com/repos/citomni/infrastructure/zipball/0be3a25a14adca0982592ec3b8129fa4a3aaeb37",
+                "reference": "0be3a25a14adca0982592ec3b8129fa4a3aaeb37",
                 "shasum": ""
             },
             "require": {
-                "citomni/kernel": "^1.0.3.0",
+                "citomni/kernel": "^1.0.3.3",
                 "ext-curl": "*",
                 "ext-mysqli": "*",
                 "php": "^8.5",
                 "phpmailer/phpmailer": "^7.4.0"
             },
             "require-dev": {
+                "citomni/testing": "^1.0@dev",
                 "phpstan/phpstan": "^1.11"
             },
             "suggest": {
@@ -455,7 +459,7 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-12-22T15:11:13+00:00"
+            "time": "2027-01-02T09:38:59+00:00"
         },
         {
             "name": "citomni/installer",
@@ -546,20 +550,26 @@
         },
         {
             "name": "citomni/kernel",
-            "version": "v1.0.3.2",
+            "version": "v1.0.3.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/citomni/kernel.git",
-                "reference": "af34a617dc09f6c3028a932c4c96686d88b9165c"
+                "reference": "a5d209e908e911327601eab12511b21be4961180"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/citomni/kernel/zipball/af34a617dc09f6c3028a932c4c96686d88b9165c",
-                "reference": "af34a617dc09f6c3028a932c4c96686d88b9165c",
+                "url": "https://api.github.com/repos/citomni/kernel/zipball/a5d209e908e911327601eab12511b21be4961180",
+                "reference": "a5d209e908e911327601eab12511b21be4961180",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.5"
+            },
+            "conflict": {
+                "citomni/http": "<1.0.6.4"
+            },
+            "require-dev": {
+                "citomni/testing": "^1.0@dev"
             },
             "suggest": {
                 "citomni/authenticate": "User accounts, login, registration, password lifecycle, MFA, trusted devices, and member profile flows.",
@@ -633,7 +643,7 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-12-26T22:18:06+00:00"
+            "time": "2027-01-02T10:32:47+00:00"
         },
         {
             "name": "phpmailer/phpmailer",

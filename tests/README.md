@@ -10,7 +10,7 @@ Standalone PHP test suites, as defined by the CitOmni testing guide ([`contribut
 - `tests/<suite>/database.php`: checks against a real MySQL or MariaDB server. A suite folder may hold both entry points.
 - `tests/<suite>/README.md`: the commands, the expected totals and what the suite covers.
 - Helpers of one suite, such as a worker process, sit in its folder. The runner starts only `run.php` and `database.php`.
-- `tests/autoload.php` and `tests/Support/cases.php`: the class loading and the case runner that every suite requires. Not suites.
+- `tests/autoload.php` and `tests/Support/cases.php`: the class loading and the case runner that every suite requires. The second also puts PHP in UTC. Not suites.
 - `tests/Support/`: classes the suites share, PSR-4 under `App\Tests\Support\`. Not a suite.
 
 ## Run
@@ -41,6 +41,7 @@ After its own suites, the runner runs those of each installed package of the lis
 - One `test('<name>', function (): void { ... })` per case, with `check()` and `throws()` inside, and `done()` as the last statement. A case name says what must hold, so the `PASS` line reads as a fact.
 - Code under test runs unchanged, on the real classes of citomni/kernel: `App`, `Cfg`, `Arr`, `Mode` and the base classes. Never copy or replace one. A double drifts from the kernel, and a suite then passes for code that fails in the app.
 - The real `App` comes from [`TestApp`](https://github.com/citomni/testing#testapp) of citomni/testing. The suite gives it the Registries of its providers, the cfg that differs from their baselines, and copies of the files of the app that it uses, as [`article-controller/database.php`](article-controller/database.php) does. It calls `app()` for an `App` in its own process, and `serve()` for the app in a web server.
+- A suite runs with PHP in UTC, as the kernel sets it in every app. `tests/Support/cases.php` does that, because `TestApp` does not, and `php.ini` can name any timezone. A case that needs local time sets cfg `locale.timezone` of its app, as [`article-controller/database.php`](article-controller/database.php) does, and leaves PHP in UTC.
 - A case that is about a cfg value gives it to `app()`, as [`articles/run.php`](articles/run.php) does for the word minimum: `$testApp->app(['articles' => ['min_words_to_publish' => 3]])`.
 - A double replaces a service through the service map, for the whole suite or for the `App` of one case, as [`contact/run.php`](contact/run.php) does. It is a class in `tests/Support/` that `App` can construct, usually a `BaseService`, which takes what the case decides from its options. The case reads what the double has recorded from the service itself, such as `$app->bruteForce->recordCalls`.
 - Suites never load Composer's autoloader. `tests/autoload.php` loads `App\` from `src/`, `App\Tests\` from `tests/`, and the classes of the citomni packages that it lists from `vendor/`. A package that is missing there fails the suite, so run `composer install` first.
@@ -53,9 +54,10 @@ After its own suites, the runner runs those of each installed package of the lis
 
 - Utils: isolated, called directly.
 - Policies, and argument guards that must fail before persistence: isolated, with an app that has no database, so any access to one fails the case. That is a `TestApp` without citomni/infrastructure among its providers. When a layer below rejects the same input with the same exception, also check where it was thrown, or the case passes without the guard it is about.
-- Time: pass the current time to a Policy and choose it in the case. Code that reads the clock itself gets times relative to now, and a timezone with daylight saving, so the conversions are exercised.
+- Time: pass the current time to a Policy and choose it in the case. Code that reads the clock itself gets times relative to now. Where a local time is read or shown, use an app in a timezone with daylight saving, a time in winter and one in summer, so that a conversion that is missing, or that has one fixed offset, fails. Where only the date is shown, use a moment that has another date there than in UTC.
 - Repositories and Operations: database suites with the real Db service, because the SQL and the schema are the contract.
 - Controllers: over HTTP, in a web server that `TestApp` starts, with the status, the format and the content of each answer, as `article-controller/database.php` does.
+- A migration that changes rows: on rows from before it, as `migrations/database.php` does. What it makes of them, a second run, and a run that fails.
 - A race: deterministically, with a competing write at a known point, as the state_changed check in `articles/database.php` does with [`Support/InterruptedDb.php`](Support/InterruptedDb.php). Real multi-process races are optional checks, run only with `CITOMNI_TEST_PARALLEL=1` and reported as `SKIP` otherwise.
 
 ## Database suites
@@ -78,4 +80,5 @@ After its own suites, the runner runs those of each installed package of the lis
 - [`words/run.php`](words/run.php): a Util, isolated.
 - [`articles/run.php`](articles/run.php): a Policy and argument guards, isolated.
 - [`articles/database.php`](articles/database.php): a Repository and an Operation on the real schema, the deterministic race and the optional multi-process check with [`articles/worker.php`](articles/worker.php).
+- [`migrations/database.php`](migrations/database.php): a migration that changes rows, on rows from before it.
 - [`contact/run.php`](contact/run.php) and [`contact/database.php`](contact/database.php): a Util, a Repository guard, an Operation with a service double ([`Support/BruteForceDouble.php`](Support/BruteForceDouble.php)), and the column sizes behind the Util's limits.

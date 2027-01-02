@@ -27,7 +27,7 @@ use CitOmni\Kernel\Repository\BaseRepository;
  * checked.
  *
  * Rules:
- * - Return rows with cast values, and datetimes as 'Y-m-d H:i:s' strings in the app timezone.
+ * - Return rows with cast values, and datetimes as 'Y-m-d H:i:s' strings in UTC.
  * - Take timestamps from the database clock, never from PHP.
  * - Pass statuses as ArticleStatus values in SQL parameters, never as literals.
  */

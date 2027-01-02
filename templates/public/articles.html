@@ -12,7 +12,7 @@
 			{% foreach ($articles as $article) %}
 				<li>
 					<a href="{{ $url('/article/' . $article['id'] . '.html') }}">{{ $article['title'] }}</a><br>
-					<time class="muted" datetime="{{ $article['published_at'] }}">{{ $dt($article['published_at'], $txt('date_pattern', 'articles', 'app', 'd MMMM y')) }}</time>
+					<time class="muted" datetime="{{ $article['published_at'] }}Z">{{ $dt($article['published_at'], $txt('date_pattern', 'articles', 'app', 'd MMMM y')) }}</time>
 				</li>
 			{% endforeach %}
 		</ul>

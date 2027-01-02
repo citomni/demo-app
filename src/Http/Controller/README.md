@@ -38,8 +38,9 @@ A provider package keeps its Controllers in `src/Controller/`, without the `Http
 - Input comes from `$this->app->request` (`getString()`, `postString()`, `get()`, `post()`, `json()`, ...).
 - Read a text with `getString()` or `postString()`, never with a cast: A client can send any field as a list, such as `email[]=x`, and `(string)` makes the text `Array` of it. Both methods return the text as it was sent, and null when it is missing or a list. What null leads to is the action's decision, such as `''` through `??`, a field error or a 404.
 - Read an id, a version or a page number with `PositiveInt::parse()` of citomni/http, also from the query or a form: `PositiveInt::parse($this->app->request->post('version'))`. It returns null for everything but an int of at least 1, written as PHP writes it: `0`, `07`, `7abc`, a list and a number above `PHP_INT_MAX` all give null. It reads text only, so check a number in a JSON body with `\is_int($value) && $value > 0`. A number that may be 0, or that has another limit, gets a check of its own, on the text and before the cast.
+- Read a typed date and time with `LocalTime::parse()` of citomni/kernel. It returns the moment, and null for a text that is no time, which becomes a field error. A form that edits a stored moment takes the value of its field from `toInput()`, and gives `parse()` the stored moment as its second argument when it comes back, so that a form that is saved without a change moves no time.
 - `get()` and `post()` return the raw value. They are for a field that is a list, for a strict comparison such as `post('confirm') === '1'`, and for telling a wrong type from a missing field. Check the type before any other use.
-- `PositiveInt` needs citomni/http 1.0.6.2, and `getString()` and `postString()` need 1.0.6.3.
+- `PositiveInt` needs citomni/http 1.0.6.2, `getString()` and `postString()` need 1.0.6.3, and `LocalTime` needs citomni/kernel 1.0.3.3.
 
 ## Output
 
@@ -49,6 +50,7 @@ A provider package keeps its Controllers in `src/Controller/`, without the `Http
 - An action is typed by what it does: `void` when some path completes through `render()`, and `never` when every path ends in one of the terminating calls, or in a method that is typed `never` itself.
 - `jsonStatus()` instead of `json()` when the status must differ from 200; `jsonProblem()` for problem responses.
 - A JSON answer picks the fields it publishes by name. Never pass Repository rows through unchanged: a column added for an HTML page would reach the wire.
+- A moment in a JSON answer states its zone: `(new \DateTimeImmutable($article['published_at']))->format('Y-m-d\TH:i:sp')` gives `2026-12-24T07:00:00Z`. A template gets the string of the column and shows it with `$dt()`.
 - Error pages: `$this->app->errorHandler->httpError(404, [...])` logs, renders the page and ends the request. It is typed `never`, so no `return;` follows it.
 - A `.json` action answers JSON also when it fails: `jsonProblem()`, not `httpError()`, which gives a browser, curl and a plain `fetch()` an HTML page. A `.txt` action fails with `text(..., $status)`.
 - A page that posts with `fetch()` sends its form as `FormData`, so the fields of `$csrfField()` and `$captchaField()` reach `csrf->verify()` and `captcha->verify()` unchanged, and its action answers JSON.
@@ -67,7 +69,7 @@ A provider package keeps its Controllers in `src/Controller/`, without the `Http
 [`ArticleController.php`](ArticleController.php), routed in `config/citomni_http_routes.php` and, for its dev-only actions, in `config/citomni_http_routes.dev.php`:
 
 - `index()` and `show()` render templates and read through the Repository directly. `show()` reads the captured id with `PositiveInt`; `findPublishedById()` returns null for drafts, so anything but a published article answers 404.
-- `indexJson()` and `showJson()` serve the same data with `json()`, each with the fields it publishes picked by name. `showJson()` answers a missing article with a 404 `jsonProblem()`.
+- `indexJson()` and `showJson()` serve the same data with `json()`, each with the fields it publishes picked by name and `published_at` with its zone. `showJson()` answers a missing article with a 404 `jsonProblem()`.
 - `showText()` sends `noIndex()` and then the article with `text()`; a missing article gets `text()` with status 404.
 - `drafts()` asks `PublishingPolicy` why each draft cannot be published, and pulls the flash messages for the template.
 - `publish()` verifies CSRF, delegates to the `PublishArticle` Operation, and turns its status into a flash message and a 303 redirect.

@@ -14,7 +14,7 @@ A Support class is a focused, App-aware helper that is neither a pure Util nor a
 
 ## Contract
 
-- `class Name` in `src/Support/`. A Support suffix is not required when a clearer responsibility name exists.
+- `class Name` in `src/Support/`. A Support suffix is not required when a clearer responsibility name exists, like `LocalTime` in citomni/kernel.
 - Never registered in a service map. Callers write `new Name($this->app)`, or use another direct shape when the responsibility clearly warrants it.
 - It may hold the App, take it at the method boundary, or use another explicit App-aware shape that follows from its responsibility and nearby source.
 
@@ -97,3 +97,7 @@ class ArticleExportWriter {
 
 }
 ```
+
+## Example
+
+This app has no Support class. [`LocalTime`](https://github.com/citomni/kernel/blob/main/src/Support/LocalTime.php) of citomni/kernel is one: the present time and the times that a person types, in the timezone of cfg `locale.timezone`. Support, not Util, because it reads cfg and the clock. An app uses it for every typed time and never writes one of its own for it.

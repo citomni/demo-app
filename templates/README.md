@@ -50,7 +50,8 @@ Globals: `$app_name`, `$language`, `$charset`, `$base_url`, `$public_root_url`, 
 | `$url($path, $query = [])` | Absolute URL of a path in this app. |
 | `$asset($path, $version = null)` | Absolute URL of a file in `public/`, with the `view.asset_version` cache buster. |
 | `$txt($key, $file, $layer, $default, $vars)` | Translated text, see [`language/`](../language/README.md). |
-| `$dt($when, $pattern)` | A date formatted with an ICU pattern in the app's timezone and locale. `$dtNow()`, `$dtMonth()` and `$dtWeekday()` cover the rest. |
+| `$dt($when, $pattern)` | A stored moment in the app's local time, or a date as it is, with an ICU pattern in the app's locale. `$dtNow()`, `$dtMonth()` and `$dtWeekday()` cover the rest. |
+| `$dtLocal($local, $pattern)` | The value of a `_local` column as it was typed, with an ICU pattern in the app's locale. |
 | `$csrfField()` | Hidden CSRF input for a form. Raw output. |
 | `$captchaField()`, `$captchaUrl()` | Captcha challenge. Empty when captcha is off. |
 | `$currentPath()` | Path of the current request from the app root, for active menu items. |
@@ -72,7 +73,9 @@ Globals: `$app_name`, `$language`, `$charset`, `$base_url`, `$public_root_url`, 
 - Every visible text comes from `$txt()` with the layer and an English default: `$txt('publish', 'articles', 'app', 'Publish')`. Without the layer argument, `$txt()` reads the `app` layer; pass it anyway, so every call names where its text lives.
 - Links through `$url()`, files in `public/` through `$asset()`. No hard-coded hosts or base paths.
 - Every POST form contains `{{{ $csrfField() }}}`, and its action verifies the token.
-- Dates through `$dt()`, with the pattern from the language file, so each language orders the parts its own way.
+- Every stored moment goes through `$dt()`, and every value of a `_local` column through `$dtLocal()`. A moment that is printed without `$dt()` shows UTC, and nothing fails. The pattern comes from the language file, so each language orders the parts its own way.
+- `$dt()` gets the string of the column, which it reads in UTC. An object is shown in its own zone, and `$dt(null)` is the present moment, so check a column that can be null first.
+- The `datetime` attribute of a `time` element is for programs, so it gets the string of the column with a `Z` behind it, which says that it is in UTC: `datetime="{{ $article['published_at'] }}Z"`.
 - Hiding a link is not access control. A link shown only in dev (`{% if ($env['dev']) %}`) points to a route that exists only in dev, or to one that checks access itself.
 
 ## Notes

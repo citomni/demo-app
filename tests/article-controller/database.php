@@ -95,7 +95,7 @@ $app = new TestApp($directory . '/app', [
 	\CitOmni\Infrastructure\Boot\Registry::class,
 	\CitOmni\DemoProvider\Boot\Registry::class,
 ], [
-	'locale'   => ['language' => 'en'],
+	'locale'   => ['language' => 'en', 'timezone' => 'Europe/Copenhagen'],
 	'articles' => ['min_words_to_publish' => 3, 'words_per_minute' => 200],
 ], database: $database, files: $directory . '/files');
 $server = $app->serve(\dirname(__DIR__) . '/autoload.php');
@@ -104,7 +104,8 @@ $server = $app->serve(\dirname(__DIR__) . '/autoload.php');
 // -- 2. Helpers ----------------------------------------------------------------
 
 /**
- * Give a case its articles: 7 is published, and 8 is a draft that has enough words to be published.
+ * Give a case its articles: 7 is published, on 4 May in UTC and on 5 May in the timezone of the app,
+ * and 8 is a draft that has enough words to be published.
  *
  * @param  \mysqli  $db  Connection to the test database.
  * @return void
@@ -112,7 +113,7 @@ $server = $app->serve(\dirname(__DIR__) . '/autoload.php');
 function articles(\mysqli $db): void {
 	$db->query('DELETE FROM demo_articles');
 	$db->query("INSERT INTO demo_articles (id, title, body, status, published_at) VALUES
-		(7, 'Fish & chips', 'Crisp <b>batter</b>.\nSalt and vinegar.', 'published', '2026-05-04 12:00:00'),
+		(7, 'Fish & chips', 'Crisp <b>batter</b>.\nSalt and vinegar.', 'published', '2026-05-04 23:30:00'),
 		(8, 'Mushy peas', 'Not finished yet.', 'draft', NULL)");
 }
 
@@ -172,9 +173,10 @@ test('The front page and /articles.json list the published articles, and no draf
 
 	$page = $ask('GET', '/', 200, 'text/html')['body'];
 	check(\str_contains($page, '/article/7.html">Fish &amp; chips</a>') && !\str_contains($page, 'Mushy peas'), 'The front page lacks the article, or shows the draft');
+	check(\str_contains($page, 'datetime="2026-05-04 23:30:00Z">5 May 2026</time>'), 'The front page lacks the local date');
 
 	$list = $ask('GET', '/articles.json', 200, 'application/json')['body'];
-	check(\json_decode($list, true) === ['ok' => true, 'result' => [['id' => 7, 'title' => 'Fish & chips', 'published_at' => '2026-05-04 12:00:00']]], '/articles.json: ' . $list);
+	check(\json_decode($list, true) === ['ok' => true, 'result' => [['id' => 7, 'title' => 'Fish & chips', 'published_at' => '2026-05-04T23:30:00Z']]], '/articles.json: ' . $list);
 });
 
 test('A published article answers 200 as a page, as JSON and as plain text', function () use ($ask, $database): void {
@@ -182,9 +184,10 @@ test('A published article answers 200 as a page, as JSON and as plain text', fun
 
 	$page = $ask('GET', '/article/7.html', 200, 'text/html')['body'];
 	check(\str_contains($page, '<h1>Fish &amp; chips</h1>') && \str_contains($page, 'Crisp &lt;b&gt;batter&lt;/b&gt;.') && \str_contains($page, '1 min read'), 'The page lacks the escaped title, the escaped body or the reading time');
+	check(\str_contains($page, 'datetime="2026-05-04 23:30:00Z">5 May 2026</time>'), 'The page lacks the local date');
 
 	$json = $ask('GET', '/article/7.json', 200, 'application/json')['body'];
-	check(\json_decode($json, true) === ['ok' => true, 'result' => ['id' => 7, 'title' => 'Fish & chips', 'body' => "Crisp <b>batter</b>.\nSalt and vinegar.", 'published_at' => '2026-05-04 12:00:00']], 'The JSON: ' . $json);
+	check(\json_decode($json, true) === ['ok' => true, 'result' => ['id' => 7, 'title' => 'Fish & chips', 'body' => "Crisp <b>batter</b>.\nSalt and vinegar.", 'published_at' => '2026-05-04T23:30:00Z']], 'The JSON: ' . $json);
 
 	$text = $ask('GET', '/article/7.txt', 200, 'text/plain');
 	check($text['body'] === "Fish & chips\n\nCrisp <b>batter</b>.\nSalt and vinegar.\n", 'The text: ' . $text['body']);
@@ -220,6 +223,15 @@ test('The publish form of the draft list publishes the draft and leads back to t
 
 	$list = $ask('GET', '/drafts.html', 200, 'text/html', $form['headers'])['body'];
 	check(\str_contains($list, '<p class="flash flash-success">The article was published.</p>') && !\str_contains($list, 'Mushy peas'), 'The list does not say so, or still has the draft');
+});
+
+test('The JSON of an article gives the moment at which it was published', function () use ($ask, $database, $server): void {
+	articles($database->connection);
+	$form = publishForm($ask('GET', '/drafts.html', 200, 'text/html'), $server->origin);
+	$ask('POST', $form['path'], 303, 'text/html', $form['headers'], $form['body']);
+
+	$publishedAt = \json_decode($ask('GET', '/article/8.json', 200, 'application/json')['body'], true)['result']['published_at'];
+	check(\str_ends_with($publishedAt, 'Z') && \abs(\time() - \strtotime($publishedAt)) <= 5, 'Published at ' . \gmdate('c') . ', and the JSON says ' . $publishedAt);
 });
 
 test('A post to publish answers 404 to an id that is no positive int, and publishes nothing', function () use ($ask, $database, $server): void {
